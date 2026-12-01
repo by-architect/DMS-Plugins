@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 
 // Status-only: no popout here. Clicking opens the centered panel (shared
 // "open" global var with ScreenCatcherDaemon.qml); the real UI lives there.
@@ -37,7 +38,7 @@ PluginComponent {
                 anchors.centerIn: parent
                 spacing: Theme.spacingXS
 
-                DankIcon {
+                DIcon {
                     id: recIcon
                     anchors.verticalCenter: parent.verticalCenter
                     name: ScreenCatcherService.isRecording ? "fiber_manual_record" : "screenshot_monitor"
@@ -80,7 +81,7 @@ PluginComponent {
                     radius: width / 2
                     color: stopArea.containsMouse ? Theme.errorHover : "transparent"
 
-                    DankIcon {
+                    DIcon {
                         anchors.centerIn: parent
                         name: "stop_circle"
                         color: Theme.error
@@ -131,7 +132,7 @@ PluginComponent {
                     radius: width / 2
                     color: ScreenCatcherService.isRecording ? Theme.withAlpha(Theme.error, 0.16) : "transparent"
 
-                    DankIcon {
+                    DIcon {
                         id: vRecIcon
 
                         anchors.centerIn: parent

@@ -125,7 +125,7 @@ PopoutComponent {
                 width: parent.width - Theme.spacingM * 2
                 spacing: Theme.spacingS
 
-                DankIcon {
+                DIcon {
                     id: alertIcon
 
                     anchors.verticalCenter: parent.verticalCenter
@@ -407,7 +407,7 @@ PopoutComponent {
                     wrapMode: Text.WordWrap
                 }
 
-                DankFlickable {
+                DFlickable {
                     id: procFlick
 
                     width: procColumn.width

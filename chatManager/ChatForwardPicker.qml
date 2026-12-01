@@ -4,6 +4,7 @@ import QtQuick
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // Choose where a message is going.
 //
@@ -129,7 +130,7 @@ StyledRect {
                 color: Theme.surfaceText
             }
 
-            DankActionButton {
+            DActionButton {
                 id: closeButton
                 anchors.verticalCenter: parent.verticalCenter
                 buttonSize: 28
@@ -162,7 +163,7 @@ StyledRect {
             }
         }
 
-        DankTextField {
+        DTextField {
             id: filter
             width: parent.width
             placeholderText: I18n.tr("Search conversations")
@@ -186,7 +187,7 @@ StyledRect {
             width: parent.width
             height: parent.height - parent.spacing * 3 - closeButton.height - preview.height - Theme.spacingS * 2 - filter.height
 
-            DankListView {
+            DListView {
                 id: targetList
                 anchors.fill: parent
                 clip: true

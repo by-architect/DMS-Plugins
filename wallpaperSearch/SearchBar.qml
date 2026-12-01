@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // Bottom-center search field, shared by both tabs. Enter runs the search
 // (Wallhaven: an API call; Local: applies the filter) and hands focus back to
@@ -11,9 +12,9 @@ StyledRect {
     property alias text: field.text
     property alias field: field
 
-    // DankTextField's own root is a plain Rectangle, not a FocusScope, so
+    // DTextField's own root is a plain Rectangle, not a FocusScope, so
     // `field.activeFocus` never reflects the inner TextInput's real focus.
-    // This mirrors it via DankTextField's own forwarding signal instead.
+    // This mirrors it via DTextField's own forwarding signal instead.
     property bool hasFocus: false
 
     signal textEdited
@@ -26,7 +27,7 @@ StyledRect {
     border.color: Theme.outlineMedium
     border.width: Theme.layerOutlineWidth
 
-    DankTextField {
+    DTextField {
         id: field
 
         anchors.fill: parent

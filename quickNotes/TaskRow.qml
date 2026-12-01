@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 import "view.js" as View
 
 // One task: its circle, its title (struck through once done) with its notes
@@ -46,7 +47,7 @@ Rectangle {
         width: 24
         height: 24
 
-        DankIcon {
+        DIcon {
             anchors.centerIn: parent
             name: row.done ? "check_circle" : "radio_button_unchecked"
             size: 20
@@ -111,7 +112,7 @@ Rectangle {
         anchors.topMargin: (36 - height) / 2
         spacing: Theme.spacingXS
 
-        DankIcon {
+        DIcon {
             visible: row.editing
             name: "edit"
             size: 14
@@ -119,7 +120,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
         }
 
-        DankIcon {
+        DIcon {
             visible: !!row.task && row.task.pending && row.failed === ""
             name: "cloud_upload"
             size: 14
@@ -127,7 +128,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
         }
 
-        DankIcon {
+        DIcon {
             visible: row.failed !== ""
             name: "error"
             size: 14
@@ -142,7 +143,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
         }
 
-        DankActionButton {
+        DActionButton {
             iconName: "close"
             iconSize: 16
             opacity: hover.hovered || row.selected ? 1 : 0

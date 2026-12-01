@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // One on/off row in the Other container: icon, label, optional meta line,
 // toggle. `letter` is optional — VPN profiles (a variable-length list) don't
@@ -35,7 +36,7 @@ Rectangle {
         onClicked: root.toggled()
     }
 
-    DankIcon {
+    DIcon {
         id: rowIcon
 
         name: root.iconName
@@ -87,7 +88,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
         }
 
-        DankToggle {
+        DToggle {
             checked: root.checked
             anchors.verticalCenter: parent.verticalCenter
             onClicked: root.toggled()

@@ -4,7 +4,7 @@ import QtTest
 // QuickNotesCard driven by real key presses, over the real sync engine with
 // no network (FakeService.qml). Run by `node tests/quicknotes.test.js`, which
 // copies this next to the plugin's files and gives qmltestrunner the stand-in
-// qs.Common and qs.Widgets modules under stubs/.
+// qs.Common, qs.Widgets and qs.DCommon.Widgets modules under stubs/.
 //
 // The rows, bottom (index 0) to top: gamma, beta, alpha; "ancient" is done
 // a month ago and hidden.

@@ -125,12 +125,12 @@ README for the fullest detail): a `PanelWindow` declared inline inside a
 everything else persists across opens; on Hyprland the shell ignores
 layer-shell exclusive keyboard focus in favour of `hyprland_focus_grab`, so
 the window mirrors the shell's own `KeyboardFocus` policy plus
-`DankFocusGrab`; `exclusionMode: ExclusionMode.Ignore` +
+`DFocusGrab`; `exclusionMode: ExclusionMode.Ignore` +
 `WlrLayershell.exclusiveZone: -1` make it draw over the bar instead of
-reserving space below it; and `DankTextField`'s own root is a plain
+reserving space below it; and `DTextField`'s own root is a plain
 `Rectangle`, not a `FocusScope`, so `field.activeFocus` never reflects the
 inner `TextInput`'s real focus — `SearchBar.hasFocus`, forwarded through
-`DankTextField`'s own `focusStateChanged(bool)` signal, is what actually
+`DTextField`'s own `focusStateChanged(bool)` signal, is what actually
 works.
 
 **Keep Awake** is `SessionService.idleInhibited` /

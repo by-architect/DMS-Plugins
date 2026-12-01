@@ -56,7 +56,7 @@ PluginComponent {
         refCount: (window.shouldBeVisible ? 1 : 0) + (popout.shouldBeVisible ? 1 : 0)
     }
 
-    // DankModal builds its own layer surface and only loads its content when
+    // DModal builds its own layer surface and only loads its content when
     // shown, so it is declared here rather than wrapped in a loader.
     ChatWindow {
         id: window

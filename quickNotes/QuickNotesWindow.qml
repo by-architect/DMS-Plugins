@@ -59,7 +59,7 @@ PanelWindow {
         right: true
     }
 
-    DankFocusGrab {
+    DFocusGrab {
         windows: [win]
         wanted: KeyboardFocus.wantsGrab(win.shown, null)
     }

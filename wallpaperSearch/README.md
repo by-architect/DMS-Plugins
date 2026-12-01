@@ -108,10 +108,10 @@ focus in favour of `hyprland_focus_grab`; the window's `LazyLoader` stays
 permanently active so Wallhaven results persist across opens instead of
 rebuilding from scratch (the local folder, by contrast, is rescanned once per
 open — persisting that scan meant a changed folder setting, or wallpapers
-added since, never showed up until the shell restarted); and `DankTextField`'s own root is a
+added since, never showed up until the shell restarted); and `DTextField`'s own root is a
 plain `Rectangle`, not a `FocusScope`, so `field.activeFocus` never reflects
 the inner `TextInput`'s real focus state — `SearchBar.hasFocus`, forwarded
-through `DankTextField`'s own `focusStateChanged(bool)` signal, is what
+through `DTextField`'s own `focusStateChanged(bool)` signal, is what
 actually works.
 
 **A GridView's `currentIndex` binding breaks the first time anything assigns

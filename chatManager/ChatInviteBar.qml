@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // The foot of a conversation you have been invited to and not answered.
 //
@@ -53,14 +54,14 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: Theme.spacingS
 
-        DankButton {
+        DButton {
             text: I18n.tr("Decline")
             backgroundColor: "transparent"
             textColor: Theme.surfaceText
             onClicked: root.declined()
         }
 
-        DankButton {
+        DButton {
             text: I18n.tr("Join")
             iconName: "check"
             backgroundColor: Theme.primary

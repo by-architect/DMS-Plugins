@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 import "mounts.js" as Mounts
 
 // The pill answers one question at a glance: is there something plugged in
@@ -65,7 +66,7 @@ PluginComponent {
                 anchors.centerIn: parent
                 spacing: Theme.spacingXS
 
-                DankIcon {
+                DIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     name: root.pillIcon
                     size: root.iconSize
@@ -108,7 +109,7 @@ PluginComponent {
                     radius: width / 2
                     color: root.removableMounted ? Theme.withAlpha(root.accent, 0.16) : "transparent"
 
-                    DankIcon {
+                    DIcon {
                         anchors.centerIn: parent
                         name: root.pillIcon
                         size: root.iconSize

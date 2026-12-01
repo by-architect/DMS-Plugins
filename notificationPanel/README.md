@@ -153,7 +153,7 @@ README for the detail): a `PanelWindow` declared inline inside a
 `PluginComponent` never becomes a layer surface — it has to come from a
 `LazyLoader` — and on Hyprland the shell ignores layer-shell exclusive
 keyboard focus in favour of `hyprland_focus_grab`, so the window mirrors the
-shell's own `KeyboardFocus` policy plus `DankFocusGrab` rather than hardcoding
+shell's own `KeyboardFocus` policy plus `DFocusGrab` rather than hardcoding
 `WlrKeyboardFocus.Exclusive`.
 
 Unlike `systemPanel`, there are no background processes here at all —
@@ -170,14 +170,14 @@ reserving space below it.
 The window's `LazyLoader` stays **permanently active** — unlike the usual
 plugin pattern of tying `active` to the open/closed state. With up to 50
 history rows rendered across the flow and category tiles (each pulling an
-icon through `DankCircularImage`), destroying and rebuilding that tree on
+icon through `DCircularImage`), destroying and rebuilding that tree on
 every open was the actual cause of the panel feeling slow to appear. Now the
 daemon loads it once and the window's own `open` property just maps/unmaps
 the surface; reopening is instant. The tradeoff is that the tree — and its
 image cache — stays resident in memory for as long as the plugin is enabled,
 not just while the panel is visible.
 
-**`DankTextField.activeFocus` is not the inner field's focus.** `DankTextField`'s
+**`DTextField.activeFocus` is not the inner field's focus.** `DTextField`'s
 own root is a plain `Rectangle`, not a `FocusScope`, so it never reports
 `activeFocus = true` itself even while its inner `TextInput` visibly has the
 cursor and the focus ring is showing — a `FocusScope` is required for a
@@ -186,13 +186,13 @@ wrapper to reflect a focused child's state at all. Reading
 forever, which both makes a `keyboard=ready`-style status check lie and
 makes any `!field.activeFocus` guard (e.g. "close on `q` unless typing")
 fire unconditionally. `SearchBar.qml` instead forwards the real state via
-`DankTextField`'s own `focusStateChanged(bool)` signal into a plain
+`DTextField`'s own `focusStateChanged(bool)` signal into a plain
 `hasFocus` property — use `searchField.hasFocus`, not
 `searchField.field.activeFocus`.
 
 **The Alt+j/k "move together" scroll isn't a ListView `currentIndex`** —
 each container is a plain `Column` of `NotificationRow`s inside a
-`DankFlickable` (rows have variable height now that nothing's truncated, so
+`DFlickable` (rows have variable height now that nothing's truncated, so
 a fixed-height list view wouldn't fit this well). `rownav.js`'s
 `scrollRowIntoView()` reads the target row's actual `y`/`height` off
 `Repeater.itemAt(index)` and nudges `flickable.contentY` only as far as

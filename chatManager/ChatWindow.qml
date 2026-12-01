@@ -10,7 +10,7 @@ import qs.Services
 // Provider-agnostic by construction: it renders whatever the backend's store
 // holds and gates its affordances on what each provider declared it can do, so
 // a new chat plugin needs no changes here. See docs/CHAT-PLUGINS.md.
-DankModal {
+DModal {
     id: chatsModal
 
     // The chat core, handed down from the plugin daemon. It was a shell

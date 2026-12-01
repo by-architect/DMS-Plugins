@@ -3,6 +3,7 @@ import Quickshell
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets
 import "markdown.js" as Markdown
 
 // One message.
@@ -241,7 +242,7 @@ Item {
 
         // Only on the first message of a run, so a back-and-forth does not
         // repeat the same face on every line.
-        DankCircularImage {
+        DCircularImage {
             anchors.verticalCenter: parent.verticalCenter
             width: Theme.fontSizeMedium
             height: Theme.fontSizeMedium
@@ -405,7 +406,7 @@ Item {
                     radius: Theme.cornerRadius / 2
                     color: Theme.withAlpha(Theme.surfaceVariantText, 0.12)
 
-                    DankIcon {
+                    DIcon {
                         anchors.centerIn: parent
                         name: {
                             switch (root.kind) {
@@ -486,7 +487,7 @@ Item {
                         width: parent.width
                         spacing: Theme.spacingXS
 
-                        DankIcon {
+                        DIcon {
                             anchors.verticalCenter: parent.verticalCenter
                             name: "link"
                             size: Theme.fontSizeSmall
@@ -603,7 +604,7 @@ Item {
                 }
 
                 // Delivery status is only meaningful for messages we sent.
-                DankIcon {
+                DIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: root.fromMe && root.statusIcon !== ""
                     name: root.statusIcon
@@ -637,7 +638,7 @@ Item {
                 onHoveredChanged: root.setHovered(hovered)
             }
 
-            DankActionButton {
+            DActionButton {
                 buttonSize: 26
                 iconSize: Theme.fontSizeSmall
                 iconName: "add_reaction"
@@ -647,7 +648,7 @@ Item {
                 onClicked: root.reactRequested()
             }
 
-            DankActionButton {
+            DActionButton {
                 buttonSize: 26
                 iconSize: Theme.fontSizeSmall
                 iconName: "reply"
@@ -657,7 +658,7 @@ Item {
                 onClicked: root.replyRequested()
             }
 
-            DankActionButton {
+            DActionButton {
                 buttonSize: 26
                 iconSize: Theme.fontSizeSmall
                 iconName: "edit"
@@ -667,7 +668,7 @@ Item {
                 onClicked: root.editRequested()
             }
 
-            DankActionButton {
+            DActionButton {
                 buttonSize: 26
                 iconSize: Theme.fontSizeSmall
                 iconName: "forward"
@@ -677,7 +678,7 @@ Item {
                 onClicked: root.forwardRequested()
             }
 
-            DankActionButton {
+            DActionButton {
                 buttonSize: 26
                 iconSize: Theme.fontSizeSmall
                 iconName: "content_copy"
@@ -689,7 +690,7 @@ Item {
 
             // Always offered: a message can at least be removed from this
             // device, and the confirmation says which kind of delete it is.
-            DankActionButton {
+            DActionButton {
                 buttonSize: 26
                 iconSize: Theme.fontSizeSmall
                 iconName: "delete"

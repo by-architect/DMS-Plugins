@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 import "procstat.js" as Stat
 
 // The pill is one number, and its icon says which one. In priority order:
@@ -54,7 +55,7 @@ PluginComponent {
                 anchors.centerIn: parent
                 spacing: Theme.spacingXS
 
-                DankIcon {
+                DIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     name: root.iconName
                     size: root.iconSize
@@ -122,7 +123,7 @@ PluginComponent {
                     radius: width / 2
                     color: root.alarmed ? Theme.withAlpha(root.accent, 0.16) : "transparent"
 
-                    DankIcon {
+                    DIcon {
                         anchors.centerIn: parent
                         name: root.iconName
                         size: root.iconSize

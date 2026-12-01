@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 import "procstat.js" as Stat
 
 // One process: what it is, what it uses, and the button that ends it. A click
@@ -110,7 +111,7 @@ Rectangle {
             color: Theme.surfaceVariantText
         }
 
-        DankActionButton {
+        DActionButton {
             width: row.killWidth
             height: row.killWidth
             buttonSize: row.killWidth

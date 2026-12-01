@@ -3,6 +3,7 @@ import qs.Common
 import qs.Services
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 import "clipboard.js" as Clipboard
 import "presets.js" as Presets
 
@@ -193,7 +194,7 @@ PluginSettings {
         wrapMode: Text.WordWrap
     }
 
-    DankButton {
+    DButton {
         text: "Restore built-in actions"
         iconName: "restart_alt"
         onClicked: root.restoreBuiltins()
@@ -215,7 +216,7 @@ PluginSettings {
                 width: parent.width
                 spacing: Theme.spacingS
 
-                DankIcon {
+                DIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     name: groupSection.modelData.icon
                     size: Theme.iconSizeSmall
@@ -236,7 +237,7 @@ PluginSettings {
                     height: 1
                 }
 
-                DankActionButton {
+                DActionButton {
                     id: addActionButton
                     anchors.verticalCenter: parent.verticalCenter
                     buttonSize: 28
@@ -291,7 +292,7 @@ PluginSettings {
                             width: parent.width
                             spacing: Theme.spacingS
 
-                            DankTextField {
+                            DTextField {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: parent.width - iconField.width - enableToggle.width - removeButton.width - Theme.spacingS * 3
                                 text: actionCard.action.name || ""
@@ -300,7 +301,7 @@ PluginSettings {
                                 onEditingFinished: root.updateActionField(actionCard.actionIndex, "name", text)
                             }
 
-                            DankTextField {
+                            DTextField {
                                 id: iconField
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 130
@@ -310,7 +311,7 @@ PluginSettings {
                                 onEditingFinished: root.updateActionField(actionCard.actionIndex, "icon", text)
                             }
 
-                            DankToggle {
+                            DToggle {
                                 id: enableToggle
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 40
@@ -320,7 +321,7 @@ PluginSettings {
                                 onToggled: checked => root.updateActionField(actionCard.actionIndex, "enabled", checked)
                             }
 
-                            DankActionButton {
+                            DActionButton {
                                 id: removeButton
                                 anchors.verticalCenter: parent.verticalCenter
                                 buttonSize: 28
@@ -344,7 +345,7 @@ PluginSettings {
                                 color: Theme.surfaceVariantText
                             }
 
-                            DankDropdown {
+                            DDropdown {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: Math.min(200, Math.max(0, parent.width - targetLabel.implicitWidth - Theme.spacingS))
                                 compactMode: true
@@ -356,7 +357,7 @@ PluginSettings {
                             }
                         }
 
-                        DankTextField {
+                        DTextField {
                             width: parent.width
                             visible: actionCard.group === "path" && (actionCard.action.target || "any") !== "dir"
                             text: actionCard.action.extensions || ""
@@ -388,7 +389,7 @@ PluginSettings {
                                     color: Theme.surfaceVariantText
                                 }
 
-                                DankDropdown {
+                                DDropdown {
                                     id: operatorDropdown
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: 150
@@ -400,7 +401,7 @@ PluginSettings {
                                     onValueChanged: value => root.updateConditionField(actionCard.actionIndex, conditionRow.index, "op", Clipboard.operatorValue(value))
                                 }
 
-                                DankTextField {
+                                DTextField {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: Math.max(0, parent.width - conditionLead.width - operatorDropdown.width - caseButton.width - dropConditionButton.width - Theme.spacingS * 4)
                                     enabled: conditionRow.needsValue
@@ -411,7 +412,7 @@ PluginSettings {
                                     onEditingFinished: root.updateConditionField(actionCard.actionIndex, conditionRow.index, "value", text)
                                 }
 
-                                DankActionButton {
+                                DActionButton {
                                     id: caseButton
                                     anchors.verticalCenter: parent.verticalCenter
                                     buttonSize: 28
@@ -422,7 +423,7 @@ PluginSettings {
                                     onClicked: root.updateConditionField(actionCard.actionIndex, conditionRow.index, "caseSensitive", conditionRow.modelData.caseSensitive !== true)
                                 }
 
-                                DankActionButton {
+                                DActionButton {
                                     id: dropConditionButton
                                     anchors.verticalCenter: parent.verticalCenter
                                     buttonSize: 28
@@ -447,7 +448,7 @@ PluginSettings {
                                 font.italic: true
                             }
 
-                            DankActionButton {
+                            DActionButton {
                                 id: addConditionButton
                                 anchors.verticalCenter: parent.verticalCenter
                                 buttonSize: 24
@@ -458,7 +459,7 @@ PluginSettings {
                             }
                         }
 
-                        DankTextField {
+                        DTextField {
                             width: parent.width
                             text: actionCard.action.command || ""
                             font.pixelSize: Theme.fontSizeSmall
@@ -470,7 +471,7 @@ PluginSettings {
                             width: parent.width
                             spacing: Theme.spacingS
 
-                            DankToggle {
+                            DToggle {
                                 id: notifyToggle
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 40

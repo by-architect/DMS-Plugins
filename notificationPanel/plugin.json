@@ -3,6 +3,7 @@
     "name": "Notification Panel",
     "description": "Fullscreen notification browser: a live flow of every notification plus six filterable categories and search",
     "version": "1.0.0",
+    "requires_dms": ">=2.0.0",
     "author": "neo",
     "type": "composite",
     "capabilities": ["daemon", "dankbar-widget", "notifications"],

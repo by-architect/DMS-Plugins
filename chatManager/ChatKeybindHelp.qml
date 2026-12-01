@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // What you can press inside the chat window.
 //
@@ -186,7 +187,7 @@ StyledRect {
         event.accepted = true;
     }
 
-    DankFlickable {
+    DFlickable {
         anchors.fill: parent
         anchors.margins: Theme.spacingL
         clip: true
@@ -210,7 +211,7 @@ StyledRect {
                     color: Theme.surfaceText
                 }
 
-                DankActionButton {
+                DActionButton {
                     id: closeButton
                     anchors.verticalCenter: parent.verticalCenter
                     buttonSize: 28

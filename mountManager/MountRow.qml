@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 import "mounts.js" as Mounts
 
 // One device: what it is, where it is mounted, and the buttons for the things
@@ -46,7 +47,7 @@ StyledRect {
             color: Theme.withAlpha(row.accent, 0.16)
             anchors.verticalCenter: parent.verticalCenter
 
-            DankIcon {
+            DIcon {
                 anchors.centerIn: parent
                 name: row.device ? Mounts.iconFor(row.device) : "hard_drive"
                 size: Theme.iconSize - 4
@@ -54,7 +55,7 @@ StyledRect {
                 visible: !row.busy
             }
 
-            DankSpinner {
+            DSpinner {
                 anchors.centerIn: parent
                 size: Theme.iconSize - 6
                 color: row.accent
@@ -117,7 +118,7 @@ StyledRect {
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
-                DankActionButton {
+                DActionButton {
                     id: copyUnlock
 
                     iconName: "content_copy"
@@ -154,7 +155,7 @@ StyledRect {
             spacing: Theme.spacingXS
             anchors.verticalCenter: parent.verticalCenter
 
-            DankActionButton {
+            DActionButton {
                 visible: row.device ? row.device.mounted && !!row.device.mountpoint : false
                 enabled: !row.busy
                 iconName: "folder_open"
@@ -164,7 +165,7 @@ StyledRect {
                 onClicked: MountService.openMount(row.device)
             }
 
-            DankActionButton {
+            DActionButton {
                 visible: row.device ? row.device.mounted && !!row.device.mountpoint : false
                 enabled: !row.busy
                 iconName: "content_copy"
@@ -174,7 +175,7 @@ StyledRect {
                 onClicked: MountService.copyText(row.device.mountpoint, "mount path")
             }
 
-            DankActionButton {
+            DActionButton {
                 visible: row.device ? row.device.canMount : false
                 enabled: !row.busy
                 iconName: "play_arrow"
@@ -184,7 +185,7 @@ StyledRect {
                 onClicked: MountService.mount(row.device)
             }
 
-            DankActionButton {
+            DActionButton {
                 visible: row.device ? row.device.canUnmount : false
                 enabled: !row.busy
                 iconName: "eject"
@@ -194,7 +195,7 @@ StyledRect {
                 onClicked: MountService.unmount(row.device)
             }
 
-            DankActionButton {
+            DActionButton {
                 visible: row.device ? row.device.canEject : false
                 enabled: !row.busy
                 iconName: "power_settings_new"

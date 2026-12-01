@@ -5,6 +5,7 @@ import Quickshell
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets
 import "links.js" as Links
 
 // The open conversation: header, messages, composer.
@@ -328,7 +329,7 @@ FocusScope {
     //
     // The list used to be given chatCore.messages itself. Every push replaces
     // that array, and a list whose model is replaced throws every row away and
-    // lays them out again from wherever it thinks it was -- DankListView even
+    // lays them out again from wherever it thinks it was -- DListView even
     // puts the view back where the user last scrolled, which for a
     // conversation just opened is some other conversation's place. That was
     // the view jumping up and down after opening at the unread mark, and again
@@ -1103,7 +1104,7 @@ FocusScope {
                 anchors.rightMargin: Theme.spacingS
                 spacing: Theme.spacingS
 
-                DankCircularImage {
+                DCircularImage {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 34
                     height: 34
@@ -1133,7 +1134,7 @@ FocusScope {
 
                         // End-to-end encrypted, when the provider says so of
                         // this conversation -- it can differ room by room.
-                        DankIcon {
+                        DIcon {
                             id: lockIcon
                             anchors.verticalCenter: nameLabel.verticalCenter
                             visible: (root.chat?.tags ?? []).indexOf("encrypted") !== -1
@@ -1192,7 +1193,7 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 0
 
-                DankActionButton {
+                DActionButton {
                     buttonSize: 32
                     iconName: "help"
                     iconColor: Theme.surfaceVariantText
@@ -1200,7 +1201,7 @@ FocusScope {
                     onClicked: root.showingHelp = true
                 }
 
-                DankActionButton {
+                DActionButton {
                     buttonSize: 32
                     iconName: (root.chat?.muted ?? false) ? "notifications" : "notifications_off"
                     iconColor: Theme.surfaceVariantText
@@ -1208,7 +1209,7 @@ FocusScope {
                     onClicked: root.chatCore.setMuted(root.chatCore.activeProvider, root.chatCore.activeChatId, !(root.chat?.muted ?? false))
                 }
 
-                DankActionButton {
+                DActionButton {
                     buttonSize: 32
                     iconName: (root.chat?.archived ?? false) ? "unarchive" : "archive"
                     iconColor: Theme.surfaceVariantText
@@ -1231,7 +1232,7 @@ FocusScope {
             width: parent.width
             height: parent.height - 52 - 1 - (root.isInvite ? inviteBar.height : composer.height)
 
-            DankListView {
+            DListView {
                 id: messageList
                 anchors.fill: parent
                 anchors.margins: Theme.spacingS
@@ -1257,7 +1258,7 @@ FocusScope {
 
                 // The user moving the view, however they do it: dragging,
                 // flicking, the wheel and the glide it leaves behind on a
-                // touchpad, or the scrollbar. DankListView reports the wheel
+                // touchpad, or the scrollbar. DListView reports the wheel
                 // only while it turns, and the scrollbar not at all, so a
                 // message arriving mid-glide used to pull the view back.
                 readonly property bool userMoving: messageList.isUserScrolling || messageList.isMomentumActive || messageList.moving || (messageList.ScrollBar.vertical?.pressed ?? false)
@@ -1269,7 +1270,7 @@ FocusScope {
                     id: messageRow
 
                     required property string mid
-                    // Unused here, but what DankListView's sweep for stale
+                    // Unused here, but what DListView's sweep for stale
                     // rows goes by.
                     required property int index
 
@@ -1362,7 +1363,7 @@ FocusScope {
                 }
             }
 
-            DankSpinner {
+            DSpinner {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.top
                 anchors.topMargin: Theme.spacingS

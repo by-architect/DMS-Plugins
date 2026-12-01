@@ -3,6 +3,7 @@
     "name": "Screen Catcher",
     "description": "Keyboard-driven screenshot (selection, fullscreen, OCR) and screen recording (fullscreen, selection, GIF) panel, opened by shortcut, with a bar status icon while recording.",
     "version": "2.0.0",
+    "requires_dms": ">=2.0.0",
     "author": "neo",
     "type": "composite",
     "capabilities": ["daemon", "dankbar-widget"],

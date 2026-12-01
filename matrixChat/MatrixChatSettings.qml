@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 
 // Whatever these save is handed to the bridge in its `configure` call, and again
 // on every change. The bridge never reads this file, or any other shell config,
@@ -179,7 +180,7 @@ PluginSettings {
         wrapMode: Text.WordWrap
     }
 
-    DankButton {
+    DButton {
         visible: root.canSignOut && !root.confirmingSignOut
         text: "Sign out"
         iconName: "logout"
@@ -199,7 +200,7 @@ PluginSettings {
         wrapMode: Text.WordWrap
     }
 
-    DankToggle {
+    DToggle {
         width: parent ? parent.width : 0
         visible: root.confirmingSignOut
         text: "Also delete Matrix messages stored here"
@@ -212,7 +213,7 @@ PluginSettings {
         visible: root.confirmingSignOut
         spacing: Theme.spacingS
 
-        DankButton {
+        DButton {
             text: "Cancel"
             backgroundColor: "transparent"
             textColor: Theme.surfaceText
@@ -222,7 +223,7 @@ PluginSettings {
             }
         }
 
-        DankButton {
+        DButton {
             text: "Sign out"
             iconName: "logout"
             backgroundColor: Theme.error
@@ -355,7 +356,7 @@ PluginSettings {
     Repeater {
         model: root.filterTags
 
-        DankToggle {
+        DToggle {
             required property var modelData
 
             width: parent ? parent.width : 0
@@ -412,7 +413,7 @@ PluginSettings {
         wrapMode: Text.WordWrap
     }
 
-    DankTextField {
+    DTextField {
         id: recoveryKeyField
 
         width: parent ? parent.width : 0
@@ -430,7 +431,7 @@ PluginSettings {
         onAccepted: root.verify()
     }
 
-    DankButton {
+    DButton {
         enabled: !root.verifying && recoveryKeyField.text.trim() !== ""
         text: root.verifying ? "Verifying…" : "Verify with recovery key"
         iconName: "verified_user"

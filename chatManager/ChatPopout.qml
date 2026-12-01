@@ -15,7 +15,7 @@ import qs.Widgets
 //
 // When a query matches more than one conversation it asks rather than guessing,
 // because opening the wrong chat means sending a message to the wrong person.
-DankModal {
+DModal {
     id: chatPopout
 
     // The chat core, handed down from the plugin daemon. It was a shell

@@ -142,7 +142,7 @@ PopoutComponent {
                 width: parent.width - Theme.spacingM * 2
                 spacing: Theme.spacingS
 
-                DankSpinner {
+                DSpinner {
                     id: runSpinner
 
                     anchors.verticalCenter: parent.verticalCenter
@@ -177,7 +177,7 @@ PopoutComponent {
                 width: parent.width - Theme.spacingM * 2
                 spacing: Theme.spacingS
 
-                DankIcon {
+                DIcon {
                     id: failIcon
 
                     anchors.verticalCenter: parent.verticalCenter
@@ -392,7 +392,7 @@ PopoutComponent {
             width: body.width
             height: runButton.height
 
-            DankButton {
+            DButton {
                 id: runButton
 
                 anchors.left: parent.left

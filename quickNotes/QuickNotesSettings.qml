@@ -3,6 +3,7 @@ import qs.Common
 import qs.Services
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 import "view.js" as View
 
 // The Nextcloud account and how the list behaves. The app password is the
@@ -88,7 +89,7 @@ PluginSettings {
             width: parent.width
             spacing: Theme.spacingS
 
-            DankTextField {
+            DTextField {
                 id: passwordField
 
                 width: parent.width - saveButton.width - clearButton.width - Theme.spacingS * 2
@@ -98,7 +99,7 @@ PluginSettings {
                 onAccepted: root.savePassword()
             }
 
-            DankButton {
+            DButton {
                 id: saveButton
 
                 width: 90
@@ -108,7 +109,7 @@ PluginSettings {
                 onClicked: root.savePassword()
             }
 
-            DankButton {
+            DButton {
                 id: clearButton
 
                 width: 90
@@ -192,7 +193,7 @@ PluginSettings {
             width: parent.width
             spacing: Theme.spacingS
 
-            DankIcon {
+            DIcon {
                 readonly property var line: root.service ? View.syncLine(root.service.status, root.service.configured, root.nowMs) : null
 
                 name: !line ? "power_off" : line.error ? "error" : root.service.syncing ? "sync" : "cloud_done"
@@ -218,7 +219,7 @@ PluginSettings {
                 wrapMode: Text.WordWrap
             }
 
-            DankButton {
+            DButton {
                 id: syncButton
 
                 width: 110

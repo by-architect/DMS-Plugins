@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets
 import "filters.js" as Filters
 
 // The fullscreen surface. Must be instantiated by a LazyLoader (or
@@ -119,7 +120,7 @@ PanelWindow {
         right: true
     }
 
-    DankFocusGrab {
+    DFocusGrab {
         windows: [win]
         wanted: KeyboardFocus.wantsGrab(win.open, null)
     }
@@ -173,7 +174,7 @@ PanelWindow {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 44
 
-                    DankIcon {
+                    DIcon {
                         id: headerIcon
 
                         name: "notifications"
@@ -216,7 +217,7 @@ PanelWindow {
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
-                        DankActionButton {
+                        DActionButton {
                             iconName: "close"
                             iconSize: 20
                             anchors.verticalCenter: parent.verticalCenter

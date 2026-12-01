@@ -16,7 +16,7 @@ const REPO = path.join(__dirname, "..", "..");
 const own = fs.readFileSync(path.join(__dirname, "..", "EditKeys.qml"), "utf8");
 
 // A file that has a text field of some kind in it.
-const typesInto = /\b(DankTextField|DTextField|TextInput|TextEdit|TextArea|TextField|StringSetting|ListSettingWithInput)\s*\{/;
+const typesInto = /\b(DTextField|TextInput|TextEdit|TextArea|TextField|StringSetting|ListSettingWithInput)\s*\{/;
 
 let failed = 0;
 function check(name, fn) {

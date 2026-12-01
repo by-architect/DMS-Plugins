@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // One cell of either page's grid: header strip, scrollable body, and the shared
 // busy / error / empty states so every tile behaves the same way.
@@ -34,7 +35,7 @@ StyledRect {
             width: parent.width
             height: 26
 
-            DankIcon {
+            DIcon {
                 id: tileIcon
 
                 name: root.iconName
@@ -81,7 +82,7 @@ StyledRect {
             width: parent.width
             height: parent.height - 26 - 1 - Theme.spacingS * 2 - (footerLabel.visible ? footerLabel.height + Theme.spacingS : 0)
 
-            DankFlickable {
+            DFlickable {
                 id: flick
 
                 anchors.fill: parent
@@ -107,7 +108,7 @@ StyledRect {
                     spacing: Theme.spacingS
                     width: parent.width - Theme.spacingM * 2
 
-                    DankIcon {
+                    DIcon {
                         anchors.horizontalCenter: parent.horizontalCenter
                         name: root.busy ? "hourglass_empty" : (root.error ? "error_outline" : "check_circle")
                         size: 22

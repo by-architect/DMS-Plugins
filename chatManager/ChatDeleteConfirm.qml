@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // Confirmation before deleting a message.
 //
@@ -56,7 +57,7 @@ StyledRect {
         width: Math.min(400, parent.width - Theme.spacingXL * 2)
         spacing: Theme.spacingM
 
-        DankIcon {
+        DIcon {
             anchors.horizontalCenter: parent.horizontalCenter
             name: "delete"
             size: Theme.iconSizeLarge
@@ -108,7 +109,7 @@ StyledRect {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: Theme.spacingS
 
-            DankButton {
+            DButton {
                 id: cancelButton
                 text: I18n.tr("Cancel")
                 backgroundColor: "transparent"
@@ -116,7 +117,7 @@ StyledRect {
                 onClicked: root.cancelled()
             }
 
-            DankButton {
+            DButton {
                 text: root.forEveryone ? I18n.tr("Delete for everyone") : I18n.tr("Delete")
                 iconName: "delete"
                 backgroundColor: Theme.error

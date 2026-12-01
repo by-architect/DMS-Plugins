@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // One row in a device list (wifi network, bluetooth device, audio sink).
 // `item` is a plain object: { key, label, meta, connected, icon, busy }.
@@ -29,7 +30,7 @@ Rectangle {
         onClicked: root.activated()
     }
 
-    DankIcon {
+    DIcon {
         id: rowIcon
 
         name: root.item.icon || "devices"
@@ -75,14 +76,14 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         spacing: Theme.spacingXS
 
-        DankSpinner {
+        DSpinner {
             visible: root.item.busy === true
             running: visible
             size: 14
             anchors.verticalCenter: parent.verticalCenter
         }
 
-        DankIcon {
+        DIcon {
             visible: root.item.connected === true
             name: "check_circle"
             size: 14

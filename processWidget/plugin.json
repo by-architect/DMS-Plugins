@@ -3,6 +3,7 @@
     "name": "Process Widget",
     "description": "Bar pill with the CPU number that matters now: a process using too much, else a busy core, else the total, each with its own icon; the popout adds per-core bars, memory, load average and the busiest processes right now, each with a kill button",
     "version": "1.0.0",
+    "requires_dms": ">=2.0.0",
     "author": "neo",
     "type": "widget",
     "capabilities": ["dankbar-widget", "monitoring"],

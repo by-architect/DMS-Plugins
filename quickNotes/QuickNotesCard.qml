@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 import "view.js" as View
 import "sync.js" as Sync
 
@@ -421,7 +422,7 @@ Rectangle {
             Layout.fillWidth: true
             spacing: Theme.spacingM
 
-            DankIcon {
+            DIcon {
                 name: "edit_note"
                 size: 26
                 color: Theme.primary
@@ -472,14 +473,14 @@ Rectangle {
                 }
             }
 
-            DankSpinner {
+            DSpinner {
                 visible: card.service ? card.service.syncing : false
                 running: visible
                 size: 16
                 Layout.alignment: Qt.AlignVCenter
             }
 
-            DankActionButton {
+            DActionButton {
                 iconName: "sync"
                 iconSize: 18
                 Layout.alignment: Qt.AlignVCenter
@@ -490,7 +491,7 @@ Rectangle {
                 }
             }
 
-            DankActionButton {
+            DActionButton {
                 iconName: "close"
                 iconSize: 20
                 Layout.alignment: Qt.AlignVCenter
@@ -562,7 +563,7 @@ Rectangle {
             border.color: field.activeFocus ? Theme.primary : Theme.outlineMedium
             border.width: field.activeFocus ? 2 : 1
 
-            DankIcon {
+            DIcon {
                 id: fieldIcon
 
                 name: card.editing ? "edit" : card.searching ? "search" : "add"

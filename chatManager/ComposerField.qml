@@ -1,15 +1,16 @@
 import QtQuick
 import qs.DCommon.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // The composer's text field: one line until there is more to say.
 //
-// The composer used DankTextField, which is a single-line TextInput: a newline
+// The composer used DTextField, which is a single-line TextInput: a newline
 // could not be typed, and a block of code pasted in arrived as one long line --
 // so the Markdown the window now renders, code blocks and lists above all,
-// could not be written. DankTextEdit is multi-line, but a fixed, notes-sized
+// could not be written. DTextEdit is multi-line, but a fixed, notes-sized
 // box with its editor out of reach, so Return could not be told apart from
-// Shift+Return there. This is DankTextField's look over a TextEdit that grows a
+// Shift+Return there. This is DTextField's look over a TextEdit that grows a
 // line at a time, up to maxLines, and scrolls after that.
 //
 // Keys, which tests/tst_keys.qml pins down:
@@ -104,7 +105,7 @@ StyledRect {
         id: editKeys
     }
 
-    DankFlickable {
+    DFlickable {
         id: scroll
 
         function ensureCursorVisible() {
@@ -144,7 +145,7 @@ StyledRect {
             wrapMode: TextEdit.Wrap
             textFormat: TextEdit.PlainText
             selectByMouse: true
-            cursorDelegate: DankTextCursor {
+            cursorDelegate: DTextCursor {
                 color: edit.color
                 x: edit.cursorRectangle.x
                 y: edit.cursorRectangle.y

@@ -3,6 +3,7 @@
     "name": "WhatsApp Chat",
     "description": "Connects DMS to WhatsApp as a linked device. Chats, media, replies and read receipts appear in the DMS chat window.",
     "version": "1.0.0",
+    "requires_dms": ">=2.0.0",
     "author": "neo",
     "type": "composite",
     "capabilities": [

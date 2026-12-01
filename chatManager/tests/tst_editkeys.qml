@@ -4,7 +4,7 @@ import ".."
 
 // Ctrl+W and Ctrl+U in every text field (EditKeys.qml), pressed for real.
 //
-// The shell's DankTextField cannot load outside the shell, so FakeField below
+// The shell's DTextField cannot load outside the shell, so FakeField below
 // has its shape -- DCommon/Widgets/DTextField.qml: a Rectangle around a
 // TextInput that hands its keys to keyForwardTargets first, the field's own
 // functions over it, and a hidden input that echoes and keeps nothing, which

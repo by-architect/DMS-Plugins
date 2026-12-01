@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 import "hosts.js" as Hosts
 
 // Every watched host, in SSH Hosts' own order. The list scrolls past a point
@@ -28,7 +29,7 @@ PopoutComponent {
     }
 
     headerActions: Component {
-        DankActionButton {
+        DActionButton {
             iconName: "refresh"
             buttonSize: 32
             iconColor: Theme.surfaceVariantText
@@ -50,7 +51,7 @@ PopoutComponent {
         implicitHeight: Math.min(body.implicitHeight, popout.maxBodyHeight)
         height: implicitHeight
 
-        DankFlickable {
+        DFlickable {
             id: flick
 
             anchors.fill: parent
@@ -97,7 +98,7 @@ PopoutComponent {
                         width: parent.width - Theme.spacingL * 2
                         spacing: Theme.spacingXS
 
-                        DankIcon {
+                        DIcon {
                             anchors.horizontalCenter: parent.horizontalCenter
                             name: "dns"
                             size: Theme.iconSize

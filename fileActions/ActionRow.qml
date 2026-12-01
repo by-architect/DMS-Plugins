@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 import "actions.js" as Actions
 
 // One running action: what it is, how far along, and what it is on right now.
@@ -38,7 +39,7 @@ StyledRect {
             color: Theme.withAlpha(row.accent, 0.16)
             anchors.verticalCenter: parent.verticalCenter
 
-            DankIcon {
+            DIcon {
                 anchors.centerIn: parent
                 name: row.action ? Actions.iconFor(row.action.command) : "bolt"
                 size: Theme.iconSize - 4
