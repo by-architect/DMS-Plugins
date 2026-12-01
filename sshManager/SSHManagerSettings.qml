@@ -3,6 +3,7 @@ import qs.Common
 import qs.Services
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 
 // Custom rather than ListSettingWithInput -- that widget echoes every field
 // of every row back as plain text, which is fine for commandRunner's
@@ -155,13 +156,13 @@ PluginSettings {
                 width: parent.width
                 spacing: Theme.spacingS
 
-                DankTextField {
+                DTextField {
                     id: nameField
                     width: (parent.width - Theme.spacingS) / 2
                     placeholderText: "Name (optional)"
                 }
 
-                DankTextField {
+                DTextField {
                     id: hostField
                     width: (parent.width - Theme.spacingS) / 2
                     placeholderText: "Host or IP"
@@ -172,20 +173,20 @@ PluginSettings {
                 width: parent.width
                 spacing: Theme.spacingS
 
-                DankTextField {
+                DTextField {
                     id: portField
                     width: (parent.width - Theme.spacingS * 2) * 0.25
                     placeholderText: "Port"
                     text: "22"
                 }
 
-                DankTextField {
+                DTextField {
                     id: usernameField
                     width: (parent.width - Theme.spacingS * 2) * 0.35
                     placeholderText: "Username"
                 }
 
-                DankDropdown {
+                DDropdown {
                     width: (parent.width - Theme.spacingS * 2) * 0.4
                     text: ""
                     currentValue: root.newAuthMethod === "password" ? "Password" : "Key (recommended)"
@@ -196,14 +197,14 @@ PluginSettings {
                 }
             }
 
-            DankTextField {
+            DTextField {
                 id: identityFileField
                 width: parent.width
                 visible: root.newAuthMethod === "key"
                 placeholderText: "Identity file (optional, e.g. ~/.ssh/id_ed25519)"
             }
 
-            DankTextField {
+            DTextField {
                 id: passwordField
                 width: parent.width
                 visible: root.newAuthMethod === "password"
@@ -212,7 +213,7 @@ PluginSettings {
                 showPasswordToggle: true
             }
 
-            DankButton {
+            DButton {
                 width: 100
                 height: 36
                 text: I18n.tr("Add host")
@@ -363,7 +364,7 @@ PluginSettings {
                         spacing: Theme.spacingS
                         visible: root.editingPasswordIndex === rowDelegate.index
 
-                        DankTextField {
+                        DTextField {
                             id: pwEditField
                             width: parent.width - 160
                             placeholderText: "New password"
@@ -371,14 +372,14 @@ PluginSettings {
                             showPasswordToggle: true
                         }
 
-                        DankButton {
+                        DButton {
                             width: 70
                             height: 36
                             text: I18n.tr("Save")
                             onClicked: root.savePasswordFor(rowDelegate.modelData.id, pwEditField.text)
                         }
 
-                        DankButton {
+                        DButton {
                             width: 80
                             height: 36
                             text: I18n.tr("Clear pw")

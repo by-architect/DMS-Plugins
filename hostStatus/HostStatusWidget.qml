@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 
 // The pill answers one question: is everything up? An icon and "up/total",
 // amber when some host is down, red when none answered. The rest is in the
@@ -45,7 +46,7 @@ PluginComponent {
                 anchors.centerIn: parent
                 spacing: Theme.spacingXS
 
-                DankIcon {
+                DIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     name: "dns"
                     size: root.iconSize
@@ -83,7 +84,7 @@ PluginComponent {
                     radius: width / 2
                     color: root.trouble ? Theme.withAlpha(root.accent, 0.16) : "transparent"
 
-                    DankIcon {
+                    DIcon {
                         anchors.centerIn: parent
                         name: "dns"
                         size: root.iconSize

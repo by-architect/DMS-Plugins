@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 import "emoji.js" as Emoji
 
 // Choose a reaction.
@@ -118,7 +119,7 @@ StyledRect {
                 color: Theme.surfaceText
             }
 
-            DankActionButton {
+            DActionButton {
                 id: closeButton
                 anchors.verticalCenter: parent.verticalCenter
                 buttonSize: 28
@@ -200,7 +201,7 @@ StyledRect {
             }
         }
 
-        DankTextField {
+        DTextField {
             id: custom
             width: parent.width
             placeholderText: I18n.tr("Or search: laugh, fire, ok… then Enter")

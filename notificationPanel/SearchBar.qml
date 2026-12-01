@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // Bottom-center floating search field. Its text is ANDed into every category
 // filter and the main flow.
@@ -10,10 +11,10 @@ StyledRect {
     property alias text: field.text
     property alias field: field
 
-    // DankTextField's own root is a plain Rectangle, not a FocusScope, so
+    // DTextField's own root is a plain Rectangle, not a FocusScope, so
     // `field.activeFocus` never reflects the inner TextInput's real focus —
     // it stays false even while the field visibly has the cursor. This
-    // mirrors the inner TextInput's activeFocus via DankTextField's own
+    // mirrors the inner TextInput's activeFocus via DTextField's own
     // forwarding signal instead, which is the supported way to read it.
     property bool hasFocus: false
 
@@ -26,7 +27,7 @@ StyledRect {
     border.color: Theme.outlineMedium
     border.width: Theme.layerOutlineWidth
 
-    DankTextField {
+    DTextField {
         id: field
 
         anchors.fill: parent

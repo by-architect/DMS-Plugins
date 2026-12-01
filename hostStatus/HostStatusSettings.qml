@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 import "hosts.js" as Hosts
 
 // The host list itself is SSH Hosts' -- edited there, never copied here. All
@@ -92,7 +93,7 @@ PluginSettings {
         Repeater {
             model: root.sshHosts.length
 
-            DankToggle {
+            DToggle {
                 required property int index
                 readonly property var entry: root.sshHosts[index]
 

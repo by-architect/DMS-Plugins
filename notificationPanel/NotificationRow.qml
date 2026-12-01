@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets
 import "time.js" as Time
 
 // One notification card. Everything renders untruncated — app name, age,
@@ -68,7 +69,7 @@ Rectangle {
             width: parent.width
             spacing: Theme.spacingS
 
-            DankCircularImage {
+            DCircularImage {
                 imageSource: root.resolvedAppIcon
                 // The app's own themed icon when there is no image to show,
                 // resolved the way the shipped history card resolves it -- most
@@ -93,7 +94,7 @@ Rectangle {
                 elide: Text.ElideNone
             }
 
-            DankActionButton {
+            DActionButton {
                 id: deleteBtn
 
                 iconName: "close"

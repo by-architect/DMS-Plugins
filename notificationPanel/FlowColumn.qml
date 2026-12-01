@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets
 import "rownav.js" as RowNav
 
 // The full-height column on the right: every notification, newest first,
@@ -33,7 +34,7 @@ Rectangle {
             width: parent.width
             height: 22
 
-            DankIcon {
+            DIcon {
                 id: flowIcon
 
                 name: "notifications"
@@ -73,7 +74,7 @@ Rectangle {
             width: parent.width
             height: parent.height - 18 - 1 - Theme.spacingS * 2
 
-            DankFlickable {
+            DFlickable {
                 id: flowFlick
 
                 anchors.fill: parent
@@ -112,7 +113,7 @@ Rectangle {
                 width: parent.width - Theme.spacingM * 2
                 visible: root.items.length === 0
 
-                DankIcon {
+                DIcon {
                     anchors.horizontalCenter: parent.horizontalCenter
                     name: "notifications_off"
                     size: 24

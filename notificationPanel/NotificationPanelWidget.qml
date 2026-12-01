@@ -3,6 +3,7 @@ import qs.Common
 import qs.Services
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 
 // Bar pill that toggles the fullscreen panel, and shows a badge for how many
 // notifications currently exist. Shares the "open" global var with the daemon.
@@ -43,7 +44,7 @@ PluginComponent {
                 anchors.centerIn: parent
                 spacing: Theme.spacingXS
 
-                DankIcon {
+                DIcon {
                     name: "notifications"
                     size: root.iconSize
                     color: parent.parent.active ? Theme.primary : Theme.surfaceText
@@ -79,7 +80,7 @@ PluginComponent {
                 radius: width / 2
                 color: parent.active ? Theme.primaryBackground : Theme.surfaceContainerHigh
 
-                DankIcon {
+                DIcon {
                     anchors.centerIn: parent
                     name: "notifications"
                     size: root.iconSize

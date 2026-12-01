@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // WiFi / Bluetooth / Speaker: a header (icon, title, status, letter-hinted
 // on/off toggle) over an always-visible, scrollable device list. Nothing
@@ -36,7 +37,7 @@ Rectangle {
             width: parent.width
             height: 26
 
-            DankIcon {
+            DIcon {
                 id: sectionIcon
 
                 name: root.iconName
@@ -80,7 +81,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
-                DankToggle {
+                DToggle {
                     checked: root.toggleOn
                     anchors.verticalCenter: parent.verticalCenter
                     onClicked: root.toggleRequested()
@@ -99,7 +100,7 @@ Rectangle {
             width: parent.width
             height: parent.height - 26 - 1 - Theme.spacingS * 2
 
-            DankFlickable {
+            DFlickable {
                 anchors.fill: parent
                 clip: true
                 contentHeight: col.height

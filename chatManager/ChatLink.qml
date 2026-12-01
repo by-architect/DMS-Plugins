@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Common
+import qs.DCommon.Common
 
 // The link to the chat manager process.
 //
@@ -198,7 +199,7 @@ Item {
         }
     }
 
-    DankSocket {
+    DSocket {
         id: socket
 
         path: root._socketPath

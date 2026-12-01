@@ -3,6 +3,7 @@ import Quickshell
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets
 import "emoji.js" as Emoji
 import "mentions.js" as Mentions
 
@@ -567,7 +568,7 @@ printf 'TEXT:%s' "$(wl-paste --no-newline 2>/dev/null)"
                 anchors.leftMargin: Theme.spacingS
                 spacing: Theme.spacingS
 
-                DankIcon {
+                DIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     name: "edit"
                     size: Theme.fontSizeMedium
@@ -583,7 +584,7 @@ printf 'TEXT:%s' "$(wl-paste --no-newline 2>/dev/null)"
                     elide: Text.ElideRight
                 }
 
-                DankActionButton {
+                DActionButton {
                     anchors.verticalCenter: parent.verticalCenter
                     buttonSize: 24
                     iconSize: Theme.fontSizeSmall
@@ -612,7 +613,7 @@ printf 'TEXT:%s' "$(wl-paste --no-newline 2>/dev/null)"
                 anchors.leftMargin: Theme.spacingS
                 spacing: Theme.spacingS
 
-                DankIcon {
+                DIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     name: "reply"
                     size: Theme.fontSizeMedium
@@ -628,7 +629,7 @@ printf 'TEXT:%s' "$(wl-paste --no-newline 2>/dev/null)"
                     elide: Text.ElideRight
                 }
 
-                DankActionButton {
+                DActionButton {
                     anchors.verticalCenter: parent.verticalCenter
                     buttonSize: 24
                     iconSize: Theme.fontSizeSmall
@@ -690,7 +691,7 @@ printf 'TEXT:%s' "$(wl-paste --no-newline 2>/dev/null)"
                             spacing: 2
                             visible: !chip.isImage
 
-                            DankIcon {
+                            DIcon {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 name: "draft"
                                 size: Theme.iconSize
@@ -707,7 +708,7 @@ printf 'TEXT:%s' "$(wl-paste --no-newline 2>/dev/null)"
                             }
                         }
 
-                        DankActionButton {
+                        DActionButton {
                             anchors.top: parent.top
                             anchors.right: parent.right
                             buttonSize: 20
@@ -802,7 +803,7 @@ printf 'TEXT:%s' "$(wl-paste --no-newline 2>/dev/null)"
             }
 
             // At the bottom, beside the line being typed, as the field grows.
-            DankActionButton {
+            DActionButton {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: Math.max(0, (Theme.fieldHeight - 36) / 2)
                 buttonSize: 36
@@ -813,7 +814,7 @@ printf 'TEXT:%s' "$(wl-paste --no-newline 2>/dev/null)"
                 onClicked: root.emojiRequested()
             }
 
-            DankActionButton {
+            DActionButton {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: Math.max(0, (Theme.fieldHeight - 36) / 2)
                 buttonSize: 36

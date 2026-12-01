@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 
 // Whatever these save is handed to the bridge in its `configure` call, and
 // again on every change. The bridge never reads this file, or any other shell
@@ -120,7 +121,7 @@ PluginSettings {
     Repeater {
         model: root.filterTags
 
-        DankToggle {
+        DToggle {
             required property var modelData
 
             width: parent ? parent.width : 0

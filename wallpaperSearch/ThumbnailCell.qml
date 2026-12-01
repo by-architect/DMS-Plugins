@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // One grid cell: a thumbnail, a selection ring when it's the current index,
 // and a status overlay while a Wallhaven pick is downloading.
@@ -32,14 +33,14 @@ Rectangle {
         sourceSize.width: 400
     }
 
-    DankSpinner {
+    DSpinner {
         anchors.centerIn: parent
         visible: thumb.status === Image.Loading
         running: visible
         size: 22
     }
 
-    DankIcon {
+    DIcon {
         anchors.centerIn: parent
         visible: thumb.status === Image.Error
         name: "broken_image"
@@ -52,7 +53,7 @@ Rectangle {
         color: Theme.withAlpha(Theme.background, 0.7)
         visible: root.isBusy
 
-        DankSpinner {
+        DSpinner {
             anchors.centerIn: parent
             running: root.isBusy
             size: 28

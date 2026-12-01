@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets
 import "filters.js" as Filters
 import "rownav.js" as RowNav
 
@@ -99,7 +100,7 @@ Rectangle {
         spacing: Theme.spacingS
         visible: root.category === null && !root.editing
 
-        DankIcon {
+        DIcon {
             anchors.horizontalCenter: parent.horizontalCenter
             name: "add_circle_outline"
             size: 26
@@ -123,7 +124,7 @@ Rectangle {
     // The whole form scrolls as one unit — simpler than carving out a fixed
     // header/footer around a scrollable middle, and it still works no matter
     // how many condition rows get added.
-    DankFlickable {
+    DFlickable {
         anchors.fill: parent
         anchors.margins: Theme.spacingM
         clip: true
@@ -144,7 +145,7 @@ Rectangle {
                 color: Theme.surfaceText
             }
 
-            DankTextField {
+            DTextField {
                 id: nameField
 
                 width: parent.width
@@ -178,7 +179,7 @@ Rectangle {
                 }
             }
 
-            DankButton {
+            DButton {
                 text: "Add condition"
                 iconName: "add"
                 onClicked: root.addCondition()
@@ -196,18 +197,18 @@ Rectangle {
                 width: parent.width
                 spacing: Theme.spacingS
 
-                DankButton {
+                DButton {
                     text: "Save"
                     enabled: nameField.text.trim().length > 0 && root.previewConditions.length > 0
                     onClicked: root.commitEdit()
                 }
 
-                DankButton {
+                DButton {
                     text: "Cancel"
                     onClicked: root.cancelEdit()
                 }
 
-                DankActionButton {
+                DActionButton {
                     iconName: "delete"
                     iconSize: 18
                     visible: root.category !== null
@@ -229,7 +230,7 @@ Rectangle {
             width: parent.width
             height: 22
 
-            DankIcon {
+            DIcon {
                 id: catIcon
 
                 name: "filter_alt"
@@ -266,14 +267,14 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
-                DankActionButton {
+                DActionButton {
                     iconName: "edit"
                     iconSize: 14
                     anchors.verticalCenter: parent.verticalCenter
                     onClicked: root.startEdit()
                 }
 
-                DankActionButton {
+                DActionButton {
                     iconName: "delete"
                     iconSize: 14
                     anchors.verticalCenter: parent.verticalCenter
@@ -293,7 +294,7 @@ Rectangle {
             width: parent.width
             height: parent.height - 22 - 1 - Theme.spacingS * 2
 
-            DankFlickable {
+            DFlickable {
                 id: catFlick
 
                 anchors.fill: parent

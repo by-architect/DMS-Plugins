@@ -4,6 +4,7 @@ import QtQuick
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets
 import "search.js" as Search
 
 // Finding a message in the open conversation: Ctrl+Shift+F.
@@ -230,7 +231,7 @@ Item {
             anchors.rightMargin: Theme.spacingXS
             spacing: Theme.spacingXS
 
-            DankTextField {
+            DTextField {
                 id: field
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - countLabel.width - spinner.width - 28 * 3 - parent.spacing * 5
@@ -266,7 +267,7 @@ Item {
                 }
             }
 
-            DankSpinner {
+            DSpinner {
                 id: spinner
                 anchors.verticalCenter: parent.verticalCenter
                 width: root.busy ? 18 : 0
@@ -282,7 +283,7 @@ Item {
                 color: root.hits.length === 0 ? Theme.surfaceVariantText : Theme.surfaceText
             }
 
-            DankActionButton {
+            DActionButton {
                 anchors.verticalCenter: parent.verticalCenter
                 buttonSize: 28
                 iconSize: Theme.fontSizeLarge
@@ -296,7 +297,7 @@ Item {
                 }
             }
 
-            DankActionButton {
+            DActionButton {
                 anchors.verticalCenter: parent.verticalCenter
                 buttonSize: 28
                 iconSize: Theme.fontSizeLarge
@@ -310,7 +311,7 @@ Item {
                 }
             }
 
-            DankActionButton {
+            DActionButton {
                 anchors.verticalCenter: parent.verticalCenter
                 buttonSize: 28
                 iconSize: Theme.fontSizeMedium
@@ -338,7 +339,7 @@ Item {
         border.width: 1
         clip: true
 
-        DankListView {
+        DListView {
             id: resultsList
             anchors.fill: parent
             anchors.margins: Theme.spacingXS

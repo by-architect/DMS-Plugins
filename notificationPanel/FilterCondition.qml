@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // One row in a category's filter builder: [field] [mode] "text" [remove].
 // Emits the updated {field, mode, value} object on every edit — the parent
@@ -40,7 +41,7 @@ Column {
         width: parent.width
         spacing: Theme.spacingXS
 
-        DankDropdown {
+        DDropdown {
             dropdownWidth: 96
             popupWidth: 96
             options: root.fieldLabels
@@ -50,7 +51,7 @@ Column {
                 })
         }
 
-        DankDropdown {
+        DDropdown {
             dropdownWidth: 104
             popupWidth: 104
             options: root.modeLabels
@@ -60,7 +61,7 @@ Column {
                 })
         }
 
-        DankActionButton {
+        DActionButton {
             iconName: "close"
             iconSize: 14
             visible: root.removable
@@ -69,11 +70,11 @@ Column {
         }
     }
 
-    DankTextField {
+    DTextField {
         width: parent.width
         placeholderText: "text to match"
         text: root.condition.value || ""
-        // DankTextField emits textEdited for every change to its text, the
+        // DTextField emits textEdited for every change to its text, the
         // binding above included -- so building a row, or the value coming
         // back round from the parent, reported an "edit" that changed nothing
         // and sent the whole conditions array round again. Only a real

@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 import "speedtest.js" as Speed
 
 // The pill is the last test's speeds -- "↓94 ↑12" in Mbit/s -- amber when
@@ -49,7 +50,7 @@ PluginComponent {
                     width: root.iconSize
                     height: root.iconSize
 
-                    DankIcon {
+                    DIcon {
                         anchors.centerIn: parent
                         name: root.iconName
                         size: root.iconSize
@@ -57,7 +58,7 @@ PluginComponent {
                         visible: !root.running
                     }
 
-                    DankSpinner {
+                    DSpinner {
                         anchors.centerIn: parent
                         size: root.iconSize - 2
                         color: Theme.primary
@@ -103,7 +104,7 @@ PluginComponent {
                         color: root.broken || SpeedTestService.slow ? Theme.withAlpha(root.accent, 0.16) : "transparent"
                     }
 
-                    DankIcon {
+                    DIcon {
                         anchors.centerIn: parent
                         name: root.iconName
                         size: root.iconSize
@@ -111,7 +112,7 @@ PluginComponent {
                         visible: !root.running
                     }
 
-                    DankSpinner {
+                    DSpinner {
                         anchors.centerIn: parent
                         size: root.iconSize - 2
                         color: Theme.primary

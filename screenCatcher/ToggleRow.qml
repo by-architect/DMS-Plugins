@@ -1,9 +1,10 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // Same letter-keycap treatment as ActionRow, but for an on/off setting. The
-// whole row is clickable; the DankToggle track is layered on top so its own
+// whole row is clickable; the DToggle track is layered on top so its own
 // hit area still wins over the row-wide MouseArea beneath it.
 Item {
     id: root
@@ -53,7 +54,7 @@ Item {
         }
     }
 
-    DankToggle {
+    DToggle {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         checked: root.checked

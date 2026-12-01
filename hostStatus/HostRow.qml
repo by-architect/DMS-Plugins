@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 import "hosts.js" as Hosts
 
 // One host: who it is, whether it answered, and -- when it did -- CPU,
@@ -81,7 +82,7 @@ StyledRect {
                 radius: width / 2
                 color: Theme.withAlpha(row.stateColor, 0.16)
 
-                DankIcon {
+                DIcon {
                     anchors.centerIn: parent
                     name: row.stateIcon
                     size: Theme.iconSize - 4
@@ -89,7 +90,7 @@ StyledRect {
                     visible: !row.checking
                 }
 
-                DankSpinner {
+                DSpinner {
                     anchors.centerIn: parent
                     size: Theme.iconSize - 6
                     color: row.stateColor
@@ -138,7 +139,7 @@ StyledRect {
                 color: row.stateColor
             }
 
-            DankActionButton {
+            DActionButton {
                 id: connectButton
 
                 anchors.right: parent.right

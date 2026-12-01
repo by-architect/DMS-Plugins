@@ -3,6 +3,7 @@
     "name": "Matrix Bar",
     "description": "A second bar on the left edge for every machine in matrix: CPU, GPU, memory, swap, disks, removable disks and battery as bars with their percentage, then SSH connections, Syncthing, rsync and backups; a phone adds its signal, Wi-Fi or mobile data, calls and the mobile data used this cycle. Each machine is read over one ssh that stays open",
     "version": "1.0.0",
+    "requires_dms": ">=2.0.0",
     "author": "neo",
     "type": "daemon",
     "capabilities": ["daemon", "monitoring"],

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 import "emoji.js" as Emoji
 
 // Choose an emoji, to put in a message or to react with.
@@ -104,7 +105,7 @@ StyledRect {
                 color: Theme.surfaceText
             }
 
-            DankActionButton {
+            DActionButton {
                 id: closeButton
                 anchors.verticalCenter: parent.verticalCenter
                 buttonSize: 28
@@ -114,7 +115,7 @@ StyledRect {
             }
         }
 
-        DankTextField {
+        DTextField {
             id: search
             width: parent.width
             placeholderText: I18n.tr("Search emoji: smile, heart, thumbs up…")
@@ -165,7 +166,7 @@ StyledRect {
                             "name": c.name
                         })))
 
-                DankActionButton {
+                DActionButton {
                     required property var modelData
 
                     visible: modelData.index >= 0 || root.recent.length > 0

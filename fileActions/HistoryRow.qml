@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 import "actions.js" as Actions
 
 // One action that is over. "ended" is its own outcome, not a success: the
@@ -30,7 +31,7 @@ StyledRect {
         anchors.rightMargin: Theme.spacingM
         spacing: Theme.spacingM
 
-        DankIcon {
+        DIcon {
             id: outcomeIcon
 
             name: row.glyph

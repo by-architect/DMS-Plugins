@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // Who can be mentioned, for "@" typed in the composer: a short list over the
 // field, best match first. The composer owns the keys -- the field keeps the
@@ -75,7 +76,7 @@ StyledRect {
                 anchors.rightMargin: Theme.spacingS
                 spacing: Theme.spacingS
 
-                DankCircularImage {
+                DCircularImage {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 26
                     height: 26

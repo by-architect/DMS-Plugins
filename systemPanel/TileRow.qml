@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // A single list entry inside a tile: status dot, two lines of text on the left,
 // and a right-aligned trailing column (usually a relative timestamp).
@@ -39,7 +40,7 @@ Rectangle {
         visible: root.showDot && !root.iconName
     }
 
-    DankIcon {
+    DIcon {
         id: rowIcon
 
         name: root.iconName

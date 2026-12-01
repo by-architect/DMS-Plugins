@@ -11,7 +11,7 @@ import QtQuick
 // One of these looks after every field inside `scope` -- a window, a panel, a
 // settings page -- acting on whichever of them holds the keyboard:
 //
-//   DankTextField, and the fields the shell draws itself (a settings page's
+//   DTextField, and the fields the shell draws itself (a settings page's
 //   StringSetting): adopted as each takes focus. This goes first in the
 //   field's keyForwardTargets, which hear a key before the field acts on it,
 //   so the field's own Ctrl+U never runs.
@@ -87,7 +87,7 @@ Item {
         item.remove(start, end);
     }
 
-    // DankTextField hands the keyboard of a hidden password to an input of its
+    // DTextField hands the keyboard of a hidden password to an input of its
     // own that echoes and keeps nothing: the text is in the field around it,
     // reached through the field's own functions.
     function _sinkField(item) {

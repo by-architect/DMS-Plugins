@@ -4,6 +4,7 @@ import QtQuick
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // Message search results.
 //
@@ -43,7 +44,7 @@ Item {
             color: Theme.surfaceText
         }
 
-        DankListView {
+        DListView {
             width: parent.width
             height: parent.height - heading.height - parent.spacing
             clip: true

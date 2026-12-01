@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 import "mounts.js" as Mounts
 
 // Removable first, because that is what someone opens this for, then
@@ -29,7 +30,7 @@ PopoutComponent {
     showCloseButton: true
 
     headerActions: Component {
-        DankActionButton {
+        DActionButton {
             iconName: "refresh"
             buttonSize: 32
             iconColor: Theme.surfaceVariantText
@@ -43,7 +44,7 @@ PopoutComponent {
         implicitHeight: Math.min(body.implicitHeight, popout.maxBodyHeight)
         height: implicitHeight
 
-        DankFlickable {
+        DFlickable {
             id: flick
 
             anchors.fill: parent
@@ -91,7 +92,7 @@ PopoutComponent {
                         anchors.centerIn: parent
                         spacing: Theme.spacingXS
 
-                        DankIcon {
+                        DIcon {
                             anchors.horizontalCenter: parent.horizontalCenter
                             name: "usb_off"
                             size: Theme.iconSize

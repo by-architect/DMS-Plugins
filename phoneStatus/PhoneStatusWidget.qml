@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 import "phone.js" as Phone
 
 // The pill: signal, battery and the number of notifications waiting on the
@@ -41,7 +42,7 @@ PluginComponent {
                 anchors.centerIn: parent
                 spacing: Theme.spacingXS
 
-                DankIcon {
+                DIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !root.reachable
                     name: PhoneStatusService.host ? "mobile_off" : "smartphone"
@@ -49,7 +50,7 @@ PluginComponent {
                     color: root.accent
                 }
 
-                DankIcon {
+                DIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: root.reachable
                     name: Phone.signalIcon(root.r ? root.r.cell : null, root.r && root.r.settings.airplane === "1")
@@ -57,7 +58,7 @@ PluginComponent {
                     color: root.accent
                 }
 
-                DankIcon {
+                DIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: root.reachable && root.battery !== null
                     name: Phone.batteryIcon(root.battery)
@@ -108,7 +109,7 @@ PluginComponent {
                 anchors.centerIn: parent
                 spacing: 1
 
-                DankIcon {
+                DIcon {
                     anchors.horizontalCenter: parent.horizontalCenter
                     name: root.reachable ? Phone.batteryIcon(root.battery) : "mobile_off"
                     size: root.iconSize

@@ -4,6 +4,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 import "phone.js" as Phone
 
 // Everything about the phone, top to bottom: what its status bar shows, the
@@ -46,7 +47,7 @@ PopoutComponent {
         Row {
             spacing: 2
 
-            DankActionButton {
+            DActionButton {
                 visible: PhoneStatusService.online && PhoneStatusService.result.hasMpv
                 iconName: PhoneStatusService.ringing ? "notifications_active" : "ring_volume"
                 buttonSize: 32
@@ -55,7 +56,7 @@ PopoutComponent {
                 onClicked: PhoneStatusService.ring()
             }
 
-            DankActionButton {
+            DActionButton {
                 visible: PhoneStatusService.online && PhoneStatusService.result.root
                 iconName: "lock"
                 buttonSize: 32
@@ -64,7 +65,7 @@ PopoutComponent {
                 onClicked: PhoneStatusService.lock()
             }
 
-            DankActionButton {
+            DActionButton {
                 visible: PhoneStatusService.host !== null
                 iconName: "terminal"
                 buttonSize: 32
@@ -73,7 +74,7 @@ PopoutComponent {
                 onClicked: PhoneStatusService.openSession()
             }
 
-            DankActionButton {
+            DActionButton {
                 visible: PhoneStatusService.host !== null
                 iconName: "refresh"
                 buttonSize: 32
@@ -132,7 +133,7 @@ PopoutComponent {
         implicitHeight: Math.max(rowIcon.height, valueLabel.implicitHeight)
         height: implicitHeight
 
-        DankIcon {
+        DIcon {
             id: rowIcon
 
             anchors.left: parent.left
@@ -192,7 +193,7 @@ PopoutComponent {
         implicitHeight: Math.min(body.implicitHeight, popout.maxBodyHeight)
         height: implicitHeight
 
-        DankFlickable {
+        DFlickable {
             id: flick
 
             anchors.fill: parent
@@ -444,7 +445,7 @@ PopoutComponent {
                         width: parent.width
                         spacing: Theme.spacingM
 
-                        DankIcon {
+                        DIcon {
                             anchors.verticalCenter: parent.verticalCenter
                             name: mediaCard.m && mediaCard.m.playing ? "play_circle" : "pause_circle"
                             size: Theme.iconSize + 6
@@ -586,7 +587,7 @@ PopoutComponent {
                                     asynchronous: true
                                 }
 
-                                DankIcon {
+                                DIcon {
                                     anchors.centerIn: parent
                                     visible: thumb.local === ""
                                     name: "image"

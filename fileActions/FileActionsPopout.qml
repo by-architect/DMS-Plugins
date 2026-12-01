@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 import "actions.js" as Actions
 
 // Running actions on top, finished ones underneath — the order you care about
@@ -27,7 +28,7 @@ PopoutComponent {
     showCloseButton: true
 
     headerActions: Component {
-        DankActionButton {
+        DActionButton {
             iconName: "delete_sweep"
             buttonSize: 32
             iconColor: Theme.surfaceVariantText
@@ -49,7 +50,7 @@ PopoutComponent {
         implicitHeight: Math.min(body.implicitHeight, popout.maxBodyHeight)
         height: implicitHeight
 
-        DankFlickable {
+        DFlickable {
             id: flick
 
             anchors.fill: parent
@@ -94,7 +95,7 @@ PopoutComponent {
                         width: parent.width - Theme.spacingL * 2
                         spacing: Theme.spacingXS
 
-                        DankIcon {
+                        DIcon {
                             anchors.horizontalCenter: parent.horizontalCenter
                             name: FileActionsService.dirPresent ? "check_circle" : "folder_off"
                             size: Theme.iconSize

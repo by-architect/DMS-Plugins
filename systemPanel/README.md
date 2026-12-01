@@ -144,7 +144,7 @@ Two things about the plugin system are worth knowing before editing this:
 2. **On Hyprland, layer-shell exclusive keyboard focus is ignored** by the shell's
    default configuration, which uses `hyprland_focus_grab` instead. The window
    mirrors the shell's own policy via `KeyboardFocus.keyboardFocus()` plus
-   `DankFocusGrab`; hardcoding `WlrKeyboardFocus.Exclusive` silently leaves the
+   `DFocusGrab`; hardcoding `WlrKeyboardFocus.Exclusive` silently leaves the
    panel unable to receive Esc.
 
 Reloading during development is also worth noting: `plugin-scan reload` only

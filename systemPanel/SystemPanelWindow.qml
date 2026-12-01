@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 import "matrix.js" as Matrix
 import "util.js" as Util
 
@@ -40,7 +41,7 @@ PanelWindow {
     // the panel unable to receive Esc).
     WlrLayershell.keyboardFocus: KeyboardFocus.keyboardFocus(true, null)
 
-    DankFocusGrab {
+    DFocusGrab {
         windows: [win]
         wanted: KeyboardFocus.wantsGrab(true, null)
     }
@@ -152,7 +153,7 @@ PanelWindow {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 44
 
-                    DankIcon {
+                    DIcon {
                         id: headerIcon
 
                         name: "monitor_heart"
@@ -188,7 +189,7 @@ PanelWindow {
                     }
 
                     // The two pages; Tab, 1 and 2 switch between them too.
-                    DankFilterChips {
+                    DFilterChips {
                         anchors.centerIn: parent
                         width: singleRowWidth
                         showCheck: false
@@ -221,7 +222,7 @@ PanelWindow {
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
-                        DankActionButton {
+                        DActionButton {
                             iconName: "refresh"
                             iconSize: 20
                             enabled: win.page === 1 ? !matrixData.busy : !sysData.busy
@@ -229,7 +230,7 @@ PanelWindow {
                             onClicked: win.refreshPage()
                         }
 
-                        DankActionButton {
+                        DActionButton {
                             iconName: "close"
                             iconSize: 20
                             anchors.verticalCenter: parent.verticalCenter
@@ -318,7 +319,7 @@ PanelWindow {
                             Layout.preferredHeight: Math.max(hostChips.height, matrixState.implicitHeight)
 
                             // Which machine the tiles show; every one by default.
-                            DankFilterChips {
+                            DFilterChips {
                                 id: hostChips
 
                                 readonly property var hostList: matrixData.hosts

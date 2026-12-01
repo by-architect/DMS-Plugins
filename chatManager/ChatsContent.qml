@@ -5,6 +5,7 @@ import Quickshell
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // Two panes: conversations on the left, the open one on the right.
 FocusScope {
@@ -273,7 +274,7 @@ FocusScope {
                     width: parent.width
                     spacing: Theme.spacingS
 
-                    DankTextField {
+                    DTextField {
                         id: searchField
                         width: parent.width - syncIndicator.width - Theme.spacingS
                         placeholderText: I18n.tr("Search conversations and messages")
@@ -320,7 +321,7 @@ FocusScope {
                         onAccepted: root.openHighlighted()
                     }
 
-                    DankSpinner {
+                    DSpinner {
                         id: syncIndicator
                         anchors.verticalCenter: parent.verticalCenter
                         width: visible ? 20 : 0
@@ -337,7 +338,7 @@ FocusScope {
                     spacing: Theme.spacingXS
                     visible: root.hiddenCount > 0 && searchField.text === ""
 
-                    DankIcon {
+                    DIcon {
                         anchors.verticalCenter: parent.verticalCenter
                         name: "filter_alt"
                         size: Theme.fontSizeSmall
@@ -383,7 +384,7 @@ FocusScope {
                                 anchors.rightMargin: Theme.spacingS
                                 spacing: Theme.spacingS
 
-                                DankIcon {
+                                DIcon {
                                     anchors.verticalCenter: parent.verticalCenter
                                     name: root.starting ? "hourglass_empty" : (root.startHandle.charAt(0) === "@" ? "person_add" : "group_add")
                                     size: Theme.iconSize
@@ -425,7 +426,7 @@ FocusScope {
                     width: parent.width
                     height: parent.height - searchRow.height - Theme.spacingS - (filterRow.visible ? filterRow.height + Theme.spacingS : 0) - (startColumn.visible ? startColumn.height + Theme.spacingS : 0)
 
-                    DankListView {
+                    DListView {
                         id: chatList
                         anchors.fill: parent
                         clip: true

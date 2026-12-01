@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 
 // The machines are matrix's own list, never typed in here: this only keeps
 // how often they are read, which of them to leave off the bar, and how the
@@ -120,7 +121,7 @@ PluginSettings {
         Repeater {
             model: MatrixBarService.allHosts
 
-            DankToggle {
+            DToggle {
                 required property var modelData
 
                 width: parent.width

@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // The panel surface itself.
 //
@@ -40,7 +41,7 @@ PanelWindow {
     // the panel unable to receive Esc/letter keys).
     WlrLayershell.keyboardFocus: KeyboardFocus.keyboardFocus(true, null)
 
-    DankFocusGrab {
+    DFocusGrab {
         windows: [win]
         wanted: KeyboardFocus.wantsGrab(true, null)
     }
@@ -195,7 +196,7 @@ PanelWindow {
                         width: parent.width
                         height: 40
 
-                        DankIcon {
+                        DIcon {
                             id: headerIcon
                             name: "screenshot_monitor"
                             size: 26
@@ -226,7 +227,7 @@ PanelWindow {
                             }
                         }
 
-                        DankActionButton {
+                        DActionButton {
                             id: closeButton
                             iconName: "close"
                             iconSize: 20

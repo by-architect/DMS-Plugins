@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // One conversation in the sidebar.
 //
@@ -78,7 +79,7 @@ StyledRect {
         anchors.rightMargin: Theme.spacingS
         spacing: Theme.spacingS
 
-        DankCircularImage {
+        DCircularImage {
             anchors.verticalCenter: parent.verticalCenter
             width: 36
             height: 36
@@ -109,7 +110,7 @@ StyledRect {
                     elide: Text.ElideRight
                 }
 
-                DankIcon {
+                DIcon {
                     id: mutedIcon
                     anchors.verticalCenter: parent.verticalCenter
                     name: "notifications_off"
@@ -174,7 +175,7 @@ StyledRect {
                 spacing: 0
                 visible: root.showActions
 
-                DankActionButton {
+                DActionButton {
                     id: muteButton
                     buttonSize: 28
                     iconSize: Theme.fontSizeMedium
@@ -184,7 +185,7 @@ StyledRect {
                     onClicked: root.muteToggled()
                 }
 
-                DankActionButton {
+                DActionButton {
                     id: archiveButton
                     buttonSize: 28
                     iconSize: Theme.fontSizeMedium

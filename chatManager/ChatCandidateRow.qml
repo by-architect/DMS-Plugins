@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // One possible conversation in the popout's disambiguation list.
 StyledRect {
@@ -38,7 +39,7 @@ StyledRect {
         anchors.rightMargin: Theme.spacingS
         spacing: Theme.spacingS
 
-        DankIcon {
+        DIcon {
             anchors.verticalCenter: parent.verticalCenter
             name: root.isGroup ? "group" : "person"
             size: Theme.iconSize

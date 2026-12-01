@@ -1,0 +1,4 @@
+module qs.DCommon.Widgets
+DIcon 1.0 DIcon.qml
+DActionButton 1.0 DActionButton.qml
+DSpinner 1.0 DSpinner.qml

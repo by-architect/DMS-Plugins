@@ -5,6 +5,7 @@ import Quickshell.Services.Notifications
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets
 import "format.js" as Fmt
 
 // One notification, one line:
@@ -285,7 +286,7 @@ Item {
             height: head.height
             visible: line.truncated || line.expanded
 
-            DankIcon {
+            DIcon {
                 anchors.centerIn: parent
                 name: line.expanded ? "keyboard_arrow_up" : "keyboard_arrow_down"
                 size: line.iconSize
@@ -332,7 +333,7 @@ Item {
                     maximumLineCount: 1
                 }
 
-                DankCircularImage {
+                DCircularImage {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: line.hasIcon
                     width: line.iconSize

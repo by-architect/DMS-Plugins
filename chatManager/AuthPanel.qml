@@ -3,6 +3,7 @@ import Quickshell
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // Sign-in for a provider that is waiting to be linked.
 //
@@ -191,7 +192,7 @@ Item {
                 source: root.qrImagePath !== "" ? "file://" + root.qrImagePath : ""
             }
 
-            DankSpinner {
+            DSpinner {
                 anchors.centerIn: parent
                 width: 32
                 height: 32
@@ -222,7 +223,7 @@ Item {
 
         // ----------------------------------------------------------- url
 
-        DankButton {
+        DButton {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: root.method === "url" && root.payload !== ""
             text: I18n.tr("Open sign-in page")
@@ -244,7 +245,7 @@ Item {
 
                 model: root.method === "form" ? root.formFields : []
 
-                delegate: DankTextField {
+                delegate: DTextField {
                     id: formField
 
                     required property var modelData
@@ -298,7 +299,7 @@ Item {
                 color: Theme.error
             }
 
-            DankButton {
+            DButton {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.submitting ? I18n.tr("Signing in…") : I18n.tr("Sign in")
                 iconName: "login"
@@ -311,7 +312,7 @@ Item {
 
         // Offered for everything but a form, which has its own button: a
         // challenge may have expired, and asking again is the only way forward.
-        DankButton {
+        DButton {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: root.method !== "form"
             text: root.payload === "" ? I18n.tr("Start sign-in") : I18n.tr("Get a new code")

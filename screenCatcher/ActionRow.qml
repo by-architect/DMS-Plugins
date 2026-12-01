@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // A clickable row with a visible letter "keycap" badge, so the panel's
 // letter-mnemonic keyboard shortcuts are discoverable, not just documented.
@@ -45,7 +46,7 @@ StyledRect {
             }
         }
 
-        DankIcon {
+        DIcon {
             anchors.verticalCenter: parent.verticalCenter
             name: root.icon
             color: root.danger ? Theme.error : Theme.surfaceText

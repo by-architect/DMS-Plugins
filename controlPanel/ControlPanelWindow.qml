@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets
 import "commands.js" as Commands
 
 // The fullscreen surface. Must come from a LazyLoader, never be declared
@@ -315,7 +316,7 @@ PanelWindow {
         right: true
     }
 
-    DankFocusGrab {
+    DFocusGrab {
         windows: [win]
         wanted: KeyboardFocus.wantsGrab(win.open, null)
     }
@@ -411,7 +412,7 @@ PanelWindow {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 44
 
-                    DankIcon {
+                    DIcon {
                         id: headerIcon
 
                         name: "tune"
@@ -454,7 +455,7 @@ PanelWindow {
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
-                        DankActionButton {
+                        DActionButton {
                             iconName: "close"
                             iconSize: 20
                             anchors.verticalCenter: parent.verticalCenter
@@ -539,7 +540,7 @@ PanelWindow {
                                 width: parent.width
                                 height: 26
 
-                                DankIcon {
+                                DIcon {
                                     id: otherIcon
 
                                     name: "more_horiz"
@@ -571,7 +572,7 @@ PanelWindow {
                                 width: parent.width
                                 height: parent.height - 26 - 1 - Theme.spacingS * 2
 
-                                DankFlickable {
+                                DFlickable {
                                     anchors.fill: parent
                                     clip: true
                                     contentHeight: otherCol.height

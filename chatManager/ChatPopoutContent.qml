@@ -4,6 +4,7 @@ import QtQuick
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // The popout's body: either a disambiguation list, a no-match message, or one
 // conversation.
@@ -123,7 +124,7 @@ FocusScope {
         }
     }
 
-    DankSpinner {
+    DSpinner {
         anchors.centerIn: parent
         width: 32
         height: 32
@@ -138,7 +139,7 @@ FocusScope {
         spacing: Theme.spacingM
         visible: !root.resolving && root.resolveError !== "" && root.candidates.length === 0
 
-        DankIcon {
+        DIcon {
             anchors.horizontalCenter: parent.horizontalCenter
             name: "search_off"
             size: Theme.iconSizeLarge
@@ -191,7 +192,7 @@ FocusScope {
             color: Theme.surfaceVariantText
         }
 
-        DankListView {
+        DListView {
             id: candidateList
             width: parent.width
             height: parent.height - parent.spacing * 3 - matchCount.height - Theme.fontSizeLarge * 1.4

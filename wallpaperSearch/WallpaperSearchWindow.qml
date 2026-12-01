@@ -6,6 +6,7 @@ import Quickshell.Io
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets
 import "wallhaven.js" as Wallhaven
 
 // The fullscreen surface. Must come from a LazyLoader, never be declared
@@ -372,7 +373,7 @@ PanelWindow {
         right: true
     }
 
-    DankFocusGrab {
+    DFocusGrab {
         windows: [win]
         wanted: KeyboardFocus.wantsGrab(win.open, null)
     }
@@ -486,7 +487,7 @@ PanelWindow {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 44
 
-                    DankIcon {
+                    DIcon {
                         id: headerIcon
 
                         name: "wallpaper"
@@ -516,7 +517,7 @@ PanelWindow {
                         }
                     }
 
-                    DankTabBar {
+                    DTabBar {
                         anchors.centerIn: parent
                         width: 280
                         model: [{
@@ -544,7 +545,7 @@ PanelWindow {
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
-                        DankActionButton {
+                        DActionButton {
                             iconName: "close"
                             iconSize: 20
                             anchors.verticalCenter: parent.verticalCenter
@@ -558,7 +559,7 @@ PanelWindow {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
 
-                    DankGridView {
+                    DGridView {
                         id: wallhavenGrid
 
                         anchors.fill: parent
@@ -588,7 +589,7 @@ PanelWindow {
                         }
                     }
 
-                    DankGridView {
+                    DGridView {
                         id: localGrid
 
                         anchors.fill: parent
@@ -629,14 +630,14 @@ PanelWindow {
                         width: parent.width - Theme.spacingXL * 2
                         visible: win.activeTab === 0 ? win.wallhavenItems.length === 0 : (win.localLoading || win.localError.length > 0)
 
-                        DankSpinner {
+                        DSpinner {
                             anchors.horizontalCenter: parent.horizontalCenter
                             visible: win.activeTab === 0 ? win.wallhavenLoading : win.localLoading
                             running: visible
                             size: 28
                         }
 
-                        DankIcon {
+                        DIcon {
                             anchors.horizontalCenter: parent.horizontalCenter
                             visible: !(win.activeTab === 0 ? win.wallhavenLoading : win.localLoading)
                             name: win.activeTab === 0 ? "wallpaper" : "folder_open"
@@ -676,7 +677,7 @@ PanelWindow {
                         spacing: Theme.spacingS
                         visible: win.activeTab === 0 && win.wallhavenItems.length > 0
 
-                        DankSpinner {
+                        DSpinner {
                             visible: win.wallhavenLoadingMore
                             running: visible
                             size: 16
