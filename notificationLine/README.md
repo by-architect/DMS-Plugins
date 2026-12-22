@@ -22,9 +22,14 @@ Not Disturb, history, the notification centre — keeps working untouched.
 |---|---|
 | age | dimmed, `now` → `4m` → `2h` → `3d` |
 | icon | the notification's own image, else the app icon, else its initial |
-| app name | accent (`Theme.primary`; `Theme.error` when urgency is critical) |
-| title | `Theme.surfaceText`, medium weight |
+| app name | conversation colour for chats, `Theme.primary` otherwise, `Theme.error` for critical alerts |
+| title | conversation colour for chats, `Theme.surfaceText` otherwise |
 | body | `Theme.surfaceVariantText`, after a `→` |
+
+For Chat Manager, the service and the displayed chat or group name set the
+colour. A change of speaker or unread count keeps the group colour. Recalled
+lines and Notification Panel use the same colours. Critical alerts keep their
+warning style.
 
 ## Width
 

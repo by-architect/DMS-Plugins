@@ -922,6 +922,11 @@ Item {
         PluginService.savePluginData("chatManager", "recentEmoji", next);
     }
 
+    readonly property LinkPreviews linkPreviews: LinkPreviews {
+        link: root.link
+        enabled: root._setting("fetchLinkPreviews", true)
+    }
+
     // openLink opens a link out of a message, if it is one worth opening.
     //
     // One door for all of them, because they all come from the same untrusted

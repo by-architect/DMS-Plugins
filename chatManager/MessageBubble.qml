@@ -4,6 +4,7 @@ import qs.Common
 import qs.Services
 import qs.Widgets
 import "markdown.js" as Markdown
+import "links.js" as Links
 
 // One message.
 //
@@ -25,6 +26,7 @@ Item {
     LayoutMirroring.childrenInherit: true
 
     required property var message
+    required property bool onScreen
     property var previousMessage: null
 
     // Set when this message carries the Ctrl+K/J selection.
@@ -58,8 +60,6 @@ Item {
     readonly property bool isDeleted: kind === "deleted"
     readonly property string senderAvatar: message?.senderAvatarPath ?? ""
 
-    readonly property string linkUrl: message?.linkUrl ?? ""
-
     // Reactions, one entry per key, with ours marked -- see ChatCore.react.
     readonly property var reactions: message?.reactions ?? []
     // Not on a message still on its way: the service does not know it yet.
@@ -88,7 +88,7 @@ Item {
     // markdown.js decides what may become markup; links.js what may be opened.
     // Code is drawn on a shade of the bubble's own colour, so it reads in a
     // sent bubble and a received one, in light themes and dark.
-    readonly property string richText: Markdown.render(root.text, root.markup, {
+    readonly property var rendered: Markdown.renderMessage(root.text, root.markup, {
         "dim": String(Theme.surfaceVariantText),
         "link": String(Theme.primary),
         "quoteBar": String(Theme.primary),
@@ -98,7 +98,7 @@ Item {
         "mono": Theme.monoFontFamily,
         "fontSize": Theme.fontSizeMedium
     })
-    readonly property bool hasLink: linkUrl !== ""
+    readonly property var linkInfo: Links.preview(message, rendered.firstLink)
 
     // openMedia opens the attachment in whatever the desktop opens it with.
     function openMedia() {
@@ -433,81 +433,22 @@ Item {
                 }
             }
 
-            // What the link is, when the provider resolved it. Nothing is
-            // fetched here: doing so would tell whoever hosts the page that the
-            // message had been read.
-            StyledRect {
-                visible: root.hasLink && !root.isDeleted
-                width: Math.min(280, root.width * 0.66)
-                height: linkColumn.implicitHeight + Theme.spacingS * 2
-                radius: Theme.cornerRadius / 2
-                color: Theme.withAlpha(Theme.primary, 0.10)
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    // Through the same door as any other link: a preview's
-                    // target is part of the message, not something we found.
-                    onClicked: root.chatCore.openLink(root.linkUrl)
-                }
-
-                Column {
-                    id: linkColumn
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.margins: Theme.spacingS
-                    spacing: 2
-
-                    StyledText {
-                        width: parent.width
-                        visible: (root.message?.linkTitle ?? "") !== ""
-                        text: root.message?.linkTitle ?? ""
-                        font.pixelSize: Theme.fontSizeSmall
-                        font.weight: Font.Medium
-                        color: Theme.surfaceText
-                        elide: Text.ElideRight
-                        maximumLineCount: 2
-                        wrapMode: Text.WordWrap
-                    }
-
-                    StyledText {
-                        width: parent.width
-                        visible: (root.message?.linkDesc ?? "") !== ""
-                        text: root.message?.linkDesc ?? ""
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        elide: Text.ElideRight
-                        maximumLineCount: 2
-                        wrapMode: Text.WordWrap
-                    }
-
-                    Row {
-                        width: parent.width
-                        spacing: Theme.spacingXS
-
-                        DankIcon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: "link"
-                            size: Theme.fontSizeSmall
-                            color: Theme.primary
-                        }
-
-                        StyledText {
-                            width: parent.width - Theme.fontSizeSmall - Theme.spacingXS
-                            text: root.linkUrl
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.primary
-                            elide: Text.ElideRight
-                        }
-                    }
+            Loader {
+                active: !!root.linkInfo
+                visible: active
+                width: Math.max(0, Math.min(330, root.width * 0.72 - Theme.spacingM * 2))
+                sourceComponent: LinkPreview {
+                    info: root.linkInfo
+                    previews: root.chatCore.linkPreviews
+                    onScreen: root.onScreen
+                    onOpenRequested: url => root.chatCore.openLink(url)
                 }
             }
 
             StyledText {
                 width: Math.min(implicitWidth, root.width * 0.72 - Theme.spacingM * 2)
                 visible: root.text !== "" || root.isDeleted
-                text: root.isDeleted ? I18n.tr("This message was deleted") : root.richText
+                text: root.isDeleted ? I18n.tr("This message was deleted") : root.rendered.html
                 font.pixelSize: Theme.fontSizeMedium
                 font.italic: root.isDeleted
                 color: root.isDeleted ? Theme.surfaceVariantText : Theme.surfaceText

@@ -79,3 +79,40 @@ function firstWebUrl(value) {
     const url = _trim(match[0]);
     return isWebUrl(url) ? url : "";
 }
+
+// Providers sometimes omit the scheme or add a slash after the host. A
+// fragment points inside the same page, but a different query can change it.
+function _page(value) {
+    const match = /^((?:https?:\/\/)?[^/?#]+)([^#]*)/i.exec(value);
+    if (!match)
+        return "";
+    const path = match[2];
+    return match[1].toLowerCase() + (path.startsWith("/") ? "" : "/") + path;
+}
+
+// The visible link determines the destination. Old metadata can survive a
+// message edit, so only use it when it still describes that link.
+function preview(message, firstLink) {
+    if (!message || ["deleted", "system", "unsupported"].includes(message.kind))
+        return null;
+    const supplied = String(message.linkUrl || "").trim();
+    const url = firstLink || (!message.editedTs ? supplied : "");
+    if (!isWebUrl(url) || url.length > 4096 || /[\\\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(url))
+        return null;
+    const match = /^https?:\/\/([^/?#@]+)(?:[/?#]|$)/i.exec(url);
+    if (!match)
+        return null;
+    const page = _page(url);
+    const provided = _page(supplied);
+    const same = provided === page || provided === page.replace(/^https?:\/\//i, "");
+    const title = same ? String(message.linkTitle || "").trim() : "";
+    const description = same ? String(message.linkDesc || "").trim() : "";
+    return {
+        url: url,
+        host: match[1].toLowerCase(),
+        title: title,
+        description: description,
+        // Never fetch a hidden target supplied separately by the sender.
+        lookup: firstLink && !title && !description ? page : ""
+    };
+}

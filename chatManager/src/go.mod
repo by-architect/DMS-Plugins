@@ -1,6 +1,6 @@
 module dmschatmanager
 
-go 1.26
+go 1.26.0
 
 require (
 	github.com/AvengeMedia/dankgo v0.0.0-20260902003743-aeb6467c214e
@@ -8,6 +8,8 @@ require (
 	github.com/stretchr/testify v1.11.1
 	github.com/yeqown/go-qrcode/v2 v2.2.5
 	github.com/yeqown/go-qrcode/writer/standard v1.3.0
+	golang.org/x/image v0.49.0
+	golang.org/x/net v0.58.0
 	modernc.org/sqlite v1.56.0
 )
 
@@ -38,8 +40,7 @@ require (
 	github.com/xo/terminfo v0.0.0-20220910002029-abceb7e1c41e // indirect
 	github.com/yeqown/reedsolomon v1.0.0 // indirect
 	golang.org/x/exp v0.0.0-20231006140011-7918f672742d // indirect
-	golang.org/x/image v0.10.0 // indirect
-	golang.org/x/sys v0.47.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	modernc.org/libc v1.74.4 // indirect
 	modernc.org/mathutil v1.7.1 // indirect

@@ -11,6 +11,7 @@ import (
 	"dmschatmanager/internal/chat"
 	"dmschatmanager/internal/log"
 	"dmschatmanager/internal/models"
+	"dmschatmanager/internal/preview"
 )
 
 // requestTimeout bounds a single shell request. Bridge calls have their own,
@@ -55,6 +56,8 @@ func HandleRequest(conn *models.Conn, req models.Request, manager *Manager) {
 		handleSetFocus(conn, req, manager)
 	case "chat.fetchMedia":
 		handleFetchMedia(ctx, conn, req, manager)
+	case "chat.linkPreview":
+		models.Respond(conn, req.ID, preview.Fetch(ctx, models.GetOr(req, "url", "")))
 	case "chat.unread":
 		handleUnread(ctx, conn, req, manager)
 	case "chat.tags":

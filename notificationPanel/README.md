@@ -30,6 +30,10 @@ by the search bar. Each of the six left tiles is empty until you assign it a
 filter; a filled tile shows its own scrollable flow of just the notifications
 that match, further narrowed by the same search bar.
 
+Chat Manager cards use the same colours as Notification Line. The service
+and the displayed chat or group name set the colour. Everyone in a group
+shares it, even as the unread count changes.
+
 Every card shows its full app name, age, title and body, wrapped rather than
 clipped to a line or two — nothing is truncated, so there's never a "…"
 hiding the rest of a notification. DMS's text elides by default, so each of

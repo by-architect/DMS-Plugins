@@ -585,6 +585,9 @@ into a wrapped, multi-line version with the notification's action buttons
 underneath, and stops the expiry timer while you read. Hovering pauses the
 timer, left click fires the default action, middle click dismisses.
 
+Chat Manager notifications use a colour for each direct chat and group.
+Everyone in a group shares its colour, including in Notification Panel history.
+
 It is a different *view*, not a different notification system: it renders
 `NotificationService.visibleNotifications`, so per-app rules, dedupe, Do Not
 Disturb, history and the notification centre all behave exactly as they did.
@@ -965,6 +968,12 @@ What you type stays with its conversation: switching to another one keeps the
 draft, attachments included, for when you come back — so a half-written message
 is never sent to the wrong person — and a message that fails to send is put
 back rather than lost.
+
+Chat shows a clickable preview of the first web link in a message. It uses
+the preview sent with the message when available. Otherwise it checks the
+public website when you view the message. The site can see your network
+address and when you looked. You can turn off **Load public link previews**
+under **Settings → Plugins → Chat Manager**.
 
 ## Keeping the conversation list manageable
 

@@ -62,4 +62,33 @@ TestCase {
         compare(Links.firstWebUrl("nothing here"), "");
         compare(Links.firstWebUrl("file:///etc/passwd"), "");
     }
+
+    function test_preview_targets_and_provider_metadata() {
+        const url = "https://example.org/page?lang=en#section";
+        const plain = Links.preview({}, url);
+        compare(plain.url, url);
+        compare(plain.host, "example.org");
+        compare(plain.lookup, "https://example.org/page?lang=en");
+        const enriched = { linkUrl: url, linkTitle: "Page", linkDesc: "Description" };
+        compare(Links.preview(enriched, url).title, "Page");
+        compare(Links.preview(enriched, url).lookup, "");
+        compare(Links.preview(enriched, "").lookup, "");
+        compare(Links.preview(enriched, "https://new.example/").title, "");
+        compare(Links.preview(enriched, "https://example.org/page?lang=tr").title, "");
+        const home = { linkUrl: "Example.ORG/", linkTitle: "Home" };
+        compare(Links.preview(home, "https://example.org#top").lookup, "");
+        compare(Links.preview(home, "https://example.org#top").url, "https://example.org#top");
+        compare(Links.preview(home, "https://example.org/path").lookup, "https://example.org/path");
+        enriched.editedTs = 1;
+        compare(Links.preview(enriched, ""), null);
+    }
+
+    function test_no_hidden_or_unsafe_preview_fetch() {
+        compare(Links.preview({ linkUrl: "file:///tmp/test" }, ""), null);
+        compare(Links.preview({ linkUrl: "https://other.example" }, "").lookup, "");
+        compare(Links.preview({}, "https://user@other.example"), null);
+        compare(Links.preview({}, "https://a.example\\b"), null);
+        compare(Links.preview({ kind: "deleted" }, "https://example.org"), null);
+        compare(Links.preview({ kind: "system" }, "https://example.org"), null);
+    }
 }

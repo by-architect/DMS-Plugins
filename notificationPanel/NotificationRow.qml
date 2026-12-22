@@ -3,6 +3,7 @@ import qs.Common
 import qs.Services
 import qs.Widgets
 import "time.js" as Time
+import "chatColors.js" as ChatColors
 
 // One notification card. Everything renders untruncated — app name, age,
 // title and body — no max-line clamp and no elide anywhere, so nothing ends
@@ -22,6 +23,7 @@ Rectangle {
 
     signal removeRequested
 
+    readonly property var chatAccent: item.urgency === 2 ? null : ChatColors.accent(item, Theme.surfaceContainer)
     readonly property string rawImage: item.image || ""
     readonly property string iconFromImage: rawImage.startsWith("image://icon/") ? rawImage.substring(13) : ""
     readonly property bool hasNotificationImage: rawImage !== "" && (!rawImage.startsWith("image://icon/") || iconFromImage.startsWith("/"))
@@ -44,7 +46,7 @@ Rectangle {
     width: parent ? parent.width : 0
     height: mainCol.implicitHeight + Theme.spacingS * 2
     radius: Theme.cornerRadius / 2
-    color: hover.hovered ? Theme.surfaceHover : "transparent"
+    color: hover.hovered ? Theme.surfaceHover : chatAccent ? Theme.withAlpha(chatAccent, 0.09) : "transparent"
     border.color: isCurrent ? Theme.primary : "transparent"
     border.width: isCurrent ? 2 : 0
 
@@ -86,7 +88,7 @@ Rectangle {
                 width: parent.width - 30 - deleteBtn.width - Theme.spacingS * 2
                 anchors.verticalCenter: parent.verticalCenter
                 textFormat: Text.StyledText
-                text: "<font color=\"" + Theme.primary + "\">" + root.escapeHtml(item.appName || "app") + "</font>  ·  " + Time.relTime(item.timestamp, root.nowMs)
+                text: "<font color=\"" + (root.chatAccent ?? Theme.primary) + "\">" + root.escapeHtml(item.appName || "app") + "</font>  ·  " + Time.relTime(item.timestamp, root.nowMs)
                 font.pixelSize: Theme.fontSizeSmall - 2
                 color: Theme.surfaceVariantText
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
@@ -117,7 +119,7 @@ Rectangle {
             text: item.summary || "(no title)"
             font.pixelSize: Theme.fontSizeSmall
             font.weight: Font.Medium
-            color: Theme.surfaceText
+            color: root.chatAccent ?? Theme.surfaceText
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
             elide: Text.ElideNone
             visible: text.length > 0

@@ -46,6 +46,13 @@ PluginSettings {
         defaultValue: false
     }
 
+    ToggleSetting {
+        settingKey: "fetchLinkPreviews"
+        label: "Load public link previews"
+        description: "Fetch titles, descriptions and thumbnails for visible links without a preview. Websites can see your network address and when you view the message."
+        defaultValue: true
+    }
+
     SliderSetting {
         settingKey: "historyRetentionDays"
         label: "Keep message history for"

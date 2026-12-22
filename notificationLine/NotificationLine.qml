@@ -6,6 +6,7 @@ import qs.Common
 import qs.Services
 import qs.Widgets
 import "format.js" as Fmt
+import "chatColors.js" as ChatColors
 
 // One notification, one line:
 //
@@ -68,7 +69,8 @@ Item {
     }
 
     readonly property bool isCritical: wrapper ? wrapper.urgency === NotificationUrgency.Critical : false
-    readonly property color accent: isCritical ? Theme.error : Theme.primary
+    readonly property var chatAccent: isCritical ? null : ChatColors.accent(wrapper, Theme.surfaceContainer)
+    readonly property color accent: isCritical ? Theme.error : chatAccent ?? Theme.primary
 
     readonly property real fontSize: host.fontSize
     readonly property real iconSize: Math.round(fontSize * 1.4)
@@ -208,7 +210,10 @@ Item {
     Rectangle {
         id: bubble
 
-        readonly property color base: line.hovered ? Theme.surfaceContainerHigh : Theme.surfaceContainer
+        readonly property color base: {
+            const surface = line.hovered ? Theme.surfaceContainerHigh : Theme.surfaceContainer;
+            return line.chatAccent ? Qt.tint(surface, Theme.withAlpha(line.chatAccent, 0.09)) : surface;
+        }
 
         anchors.right: line.align === "right" ? parent.right : undefined
         anchors.left: line.align === "left" ? parent.left : undefined
@@ -368,7 +373,7 @@ Item {
                     text: line.title
                     font.pixelSize: line.fontSize
                     font.weight: Font.Medium
-                    color: Theme.surfaceText
+                    color: line.chatAccent ?? Theme.surfaceText
                     wrapMode: Text.NoWrap
                     maximumLineCount: 1
                     elide: Text.ElideRight

@@ -33,6 +33,15 @@ TestCase {
 
     // ------------------------------------------------------------- safety
 
+    function test_preview_uses_the_first_rendered_link() {
+        const value = "`https://code.example` ![image](https://img.example) [site](https://news.example) https://other.example";
+        compare(Md.renderMessage(value, "markdown", colors).firstLink, "https://news.example");
+        compare(Md.renderMessage("[Ada](https://matrix.to/#/@ada:example.org) https://news.example", "markdown", colors).firstLink, "https://news.example");
+        compare(Md.renderMessage("```\nhttps://code.example\n```", "markdown", colors).firstLink, "");
+        compare(Md.renderMessage("hello (https://example.org/abc).", "whatsapp", colors).firstLink, "https://example.org/abc");
+        compare(Md.renderMessage("https://example.org/abc", "", colors).firstLink, "https://example.org/abc");
+    }
+
     function test_markup_in_a_message_is_not_markup() {
         for (const out of [md("<img src=\"https://x/y.png\"><b>hi</b>"), wa("<img src=x><b>hi</b>")]) {
             verify(!out.includes("<img"), out);

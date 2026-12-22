@@ -1,11 +1,13 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls
 import Quickshell
 import qs.Common
 import qs.Services
 import qs.Widgets
 import "links.js" as Links
+import "markdown.js" as Markdown
 
 // The open conversation: header, messages, composer.
 FocusScope {
@@ -576,9 +578,12 @@ FocusScope {
             return;
         }
 
-        const link = Links.firstWebUrl(msg.text);
-        if (link !== "")
-            root.chatCore.openLink(link);
+        const rendered = Markdown.renderMessage(msg.text, root.chatCore.markupOf(msg.provider), {});
+        const preview = Links.preview(msg, rendered.firstLink);
+        // Keep explicit keyboard opening for URLs in code and image markup.
+        const url = preview?.url || Links.firstWebUrl(msg.text);
+        if (url)
+            root.chatCore.openLink(url);
     }
 
     // copyMessage puts the message on the clipboard: an attachment goes as a
@@ -1301,6 +1306,15 @@ FocusScope {
 
                     MessageBubble {
                         chatCore: root.chatCore
+                        onScreen: root.onScreen && root.visible && !messageList.userMoving
+                                  && messageRow.y + messageRow.height > messageList.contentY
+                                  && messageRow.y < messageList.contentY + messageList.height
+                        // A preview can grow after the list has settled. Keep
+                        // following the newest message until the user scrolls.
+                        onHeightChanged: {
+                            if (onScreen && linkInfo && root.viewPinned)
+                                Qt.callLater(root.applyPin);
+                        }
 
                         width: parent.width
                         message: messageRow.modelData

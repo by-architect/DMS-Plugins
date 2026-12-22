@@ -327,6 +327,9 @@ func laneFor(req models.Request) string {
 	case "chat.fetchMedia":
 		// Each download is independent of every other; one lane apiece.
 		return fmt.Sprintf("fetch\x00%d", req.ID)
+	case "chat.linkPreview":
+		// A page of links can use at most three lanes, separate from chat.
+		return fmt.Sprintf("preview\x00%d", req.ID%3)
 	case "chat.search":
 		return "search"
 	case "chat.tap":

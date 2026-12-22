@@ -138,9 +138,8 @@ type Message struct {
 	CC               []string `json:"cc,omitempty"`
 	BCC              []string `json:"bcc,omitempty"`
 
-	// A link the message is about, with whatever the provider knew about it.
-	// Sent by the provider rather than fetched here: fetching would leak the
-	// fact that the message was read to whoever hosts the page.
+	// Only provider-supplied previews live in the store. Website previews
+	// are requested separately by the open conversation and kept in memory.
 	LinkURL   string `json:"linkUrl,omitempty"`
 	LinkTitle string `json:"linkTitle,omitempty"`
 	LinkDesc  string `json:"linkDesc,omitempty"`

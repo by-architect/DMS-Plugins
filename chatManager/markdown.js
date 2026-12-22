@@ -389,14 +389,18 @@ function _inline(src, dialect, ctx, opts) {
             var inner = _inline(label, dialect, ctx, { noLinks: true });
             if (nd.image && !ctx.plain)
                 inner = "🖼 " + inner;
-            out += ctx.plain ? inner : _anchor(nd.url, inner, ctx);
+            out += ctx.plain ? inner : _anchor(nd.url, inner, ctx, nd.image);
             break;
         }
     }
     return out;
 }
 
-function _anchor(url, innerHtml, ctx) {
+function _anchor(url, innerHtml, ctx, image) {
+    // Pick a preview while rendering actual links. Don't visit URLs in
+    // code blocks, image markup, Matrix mentions or another link's label.
+    if (!ctx.firstLink && !image && Links.isWebUrl(url) && !/^https?:\/\/matrix\.to\/#\/@/i.test(url))
+        ctx.firstLink = url;
     return "<a href=\"" + escapeHtml(url) + "\" style=\"color:" + _color(ctx.link) + ";\">" + innerHtml + "</a>";
 }
 
@@ -669,9 +673,13 @@ function _isBlockElement(b) {
 //   text, dim, link, quoteBar, codeBg, inlineCodeBg, border (colour strings),
 //   mono (font family), fontSize (px).
 function render(text, dialect, colors) {
+    return renderMessage(text, dialect, colors).html;
+}
+
+function renderMessage(text, dialect, colors) {
     var value = String(text || "");
     if (dialect !== "markdown" && dialect !== "whatsapp")
-        return Links.render(value, colors && colors.link ? colors.link : "");
+        return { html: Links.render(value, colors && colors.link ? colors.link : ""), firstLink: Links.firstWebUrl(value) };
 
     var ctx = {
         plain: false,
@@ -697,7 +705,7 @@ function render(text, dialect, colors) {
         out += _renderBlock(b, dialect, ctx);
         prev = b;
     }
-    return out;
+    return { html: out, firstLink: ctx.firstLink || "" };
 }
 
 // plain: the text with its formatting taken off -- markers, fences, link

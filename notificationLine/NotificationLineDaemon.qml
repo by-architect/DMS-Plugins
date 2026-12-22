@@ -431,6 +431,7 @@ PluginComponent {
             "ghost": true,
             "historyId": item.id,
             "appName": item.appName || "app",
+            "appIcon": item.appIcon || "",
             "summary": item.summary || "",
             "body": item.body || "",
             "htmlBody": item.htmlBody || item.body || "",

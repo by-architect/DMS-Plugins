@@ -78,6 +78,11 @@ notification rule can quiet one service and not the others, and carries the
 sender's picture (the conversation's, in a direct one) when it is cached — or
 the photo, when that is what was sent.
 
+Notification Line and Notification Panel use the same colour for a conversation.
+The colour follows the service and the name shown in the notification.
+Different speakers in a group and changes to its unread count keep the same
+colour. Two names that look the same after shortening can share a colour.
+
 Names are shortened for it: what is only there to tell accounts apart goes.
 `Ada (WA)` is `Ada`; `Ada (@ada:example.org)` is `Ada`;
 `@whatsapp_905551234567:server` is `+905551234567`; an account a bridge made
@@ -203,12 +208,35 @@ pill that notifies them. A name with no such markup -- a sender on a service
 without members -- goes as the text it is. `mentions.js` holds the rules, and
 `tests/tst_mentions.qml` pins them down.
 
+## Link previews
+
+The first web link in a message gets a card showing the site name. Click the
+card to open the original link. **Ctrl+Enter** on a selected message opens its
+attachment first, then the link if there is no attachment.
+
+Chat uses the title and description supplied by the chat service when
+available. Otherwise it asks the public website for a title, description
+and small image once the message is in view and scrolling stops. The main
+window and popout share recent previews in memory for 30 minutes. The chat
+list, notifications and background sync never request previews.
+
+**Load public link previews** is on by default under **Settings → Plugins →
+Chat Manager**. Websites and image hosts can see your network address and
+when you view a message. Turn this off to keep only the site name and any
+preview that came with the message.
+
+The manager requests public HTTP and HTTPS addresses on their usual ports.
+It checks redirects and images too, blocks local and private addresses, and
+sends no cookies or referring page. It connects directly, so on networks
+that require a proxy you may see only the site name.
+
 ## Formatting
 
 Messages are rendered with their formatting: **bold**, *italic*,
 ~~strikethrough~~, `inline code`, fenced code blocks, headings, quotes,
-bulleted and numbered lists (nested too), tables and links. Pictures in a
-message are never loaded, and only http and https links can be opened.
+bulleted and numbered lists (nested too), tables and links. Markdown images
+stay clickable links. Code and Markdown images do not trigger previews.
+Only HTTP and HTTPS links can be opened.
 
 Which markers mean what is the provider's to say, in its capabilities:
 
