@@ -130,8 +130,8 @@ PluginSettings {
 
     StringSetting {
         settingKey: "listName"
-        label: "Task list"
-        description: "The Nextcloud Tasks list to use, by name. Capitals do not matter."
+        label: "Starting task list"
+        description: "The Nextcloud Tasks list to open at startup. Use Ctrl+N and Ctrl+P in Quick Notes to switch lists."
         placeholder: "main"
         defaultValue: "main"
     }
@@ -150,7 +150,7 @@ PluginSettings {
     SelectionSetting {
         settingKey: "keepDoneHours"
         label: "Keep done tasks in the list"
-        description: "Done tasks are struck through and go away after this long. A search (/) still finds them, and one you mark stays until the window closes."
+        description: "Search includes older done tasks. Ctrl+H hides all done tasks, including search results and tasks you just finished."
         options: [
             {
                 label: "For an hour",

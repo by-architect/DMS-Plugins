@@ -174,6 +174,12 @@ function createEngine(env) {
         const key = accountKey(account);
         if (key === state.accountKey)
             return;
+        // The list manager can promote an already open collection to the
+        // starting list. Its address, tasks and outgoing changes stay put.
+        if (a.listUrl && a.listUrl === state.listUrl) {
+            state.accountKey = key;
+            return;
+        }
         // Another server, user or list: what is cached is the old list's.
         // Tasks typed here and not sent yet go to the new one; changes to
         // the old list's tasks have nothing left to apply to.
@@ -185,8 +191,9 @@ function createEngine(env) {
         });
         state.items = {};
         state.ctag = "";
-        state.listUrl = "";
-        state.listTitle = "";
+        // The list switcher already knows the exact collection address.
+        state.listUrl = a.listUrl || "";
+        state.listTitle = a.listTitle || "";
         state.lastSyncMs = 0;
         state.lastError = "";
         state.lastErrorKind = "";
@@ -516,7 +523,7 @@ function createEngine(env) {
         changed();
     }
 
-    function listCalendars(homeUrl, done) {
+    function readCalendars(homeUrl, done) {
         propfind(homeUrl, 1, [[Dav.DAV, "resourcetype"], [Dav.DAV, "displayname"], [Dav.CALDAV, "supported-calendar-component-set"]], (res, responses) => {
             if (!responses)
                 return done(_failure(res, "Reading the task lists"));
@@ -524,7 +531,24 @@ function createEngine(env) {
                         url: Dav.withSlash(Dav.resolve(homeUrl, r.href)),
                         name: Dav.propText(r, Dav.DAV, "displayname"),
                         slug: Dav.lastSegment(r.href)
-                    }));
+                    })).filter(l => Dav.origin(l.url) === Dav.origin(homeUrl));
+            done(null, lists);
+        });
+    }
+
+    // Older caches and direct Nextcloud links only know the collection.
+    // Its parent is the user's calendar home.
+    engine.readLists = function (home, done) {
+        const parent = home || state.listUrl.replace(/[^/]+\/$/, "");
+        readCalendars(parent, done);
+    };
+
+    function listCalendars(homeUrl, done) {
+        readCalendars(homeUrl, (err, lists) => {
+            if (err)
+                return done(err);
+            if (env.discovered)
+                env.discovered(homeUrl, lists);
             const pick = matchList(lists, account.listName);
             if (!pick) {
                 const names = lists.map(l => l.name || l.slug).filter(Boolean);

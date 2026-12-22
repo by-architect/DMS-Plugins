@@ -89,10 +89,13 @@ function order(tasks) {
 }
 
 // The rows for a bottom-to-top list: index 0 is the newest, the one right
-// above the field. A nonblank draft searches even long-completed tasks.
+// above the field. The explicit open-only filter applies even to searches
+// and to tasks marked done while the window was open.
 function rows(tasks, opts) {
     const words = _words(opts.query);
     const shown = (tasks || []).filter(t => {
+        if (opts.hideCompleted && t.completed)
+            return false;
         if (opts.tag && (t.tags || []).indexOf(opts.tag) < 0)
             return false;
         return words.length ? matches(t, words) : isVisible(t, opts.nowMs, opts.keepDoneHours, opts.keep);

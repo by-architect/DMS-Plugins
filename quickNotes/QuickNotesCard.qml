@@ -28,8 +28,8 @@ Rectangle {
 
     // ------------------------------------------------------------- state
     property string selectedUid: ""
-    // Tasks marked in this sitting stay in view until it ends, even done
-    // ones the settings would hide -- uid -> true.
+    // A task marked in this list stays visible until close or a list switch,
+    // unless Ctrl+H is hiding completed tasks.
     property var keep: ({})
     property real nowMs: Date.now()
     property string undoText: ""
@@ -51,6 +51,22 @@ Rectangle {
     readonly property bool searching: query !== ""
     readonly property var tagFilters: View.tagFilters(service ? service.tasks : [])
     property string activeTag: ""
+    property bool hideCompleted: false
+    readonly property bool loadingLists: !!service && service.syncing && !service.status.listCount
+    property int pendingListStep: 0
+
+    // The first sync after an upgrade may still be finding the other lists.
+    onLoadingListsChanged: {
+        if (!loadingLists && pendingListStep)
+            Qt.callLater(finishListStep);
+    }
+
+    function finishListStep() {
+        const delta = pendingListStep;
+        pendingListStep = 0;
+        if (delta && field.activeFocus && !editing && service?.status.listCount)
+            stepList(delta);
+    }
 
     // A sync or deletion can remove the last task with this tag.
     onTagFiltersChanged: {
@@ -61,6 +77,7 @@ Rectangle {
     readonly property var rows: View.rows(service ? service.tasks : [], {
         query: query,
         tag: activeTag,
+        hideCompleted: hideCompleted,
         nowMs: nowMs,
         keepDoneHours: service ? service.keepDoneHours : 24,
         keep: keep
@@ -87,6 +104,7 @@ Rectangle {
         if (editing)
             leaveEdit();
         nowMs = Date.now();
+        pendingListStep = 0;
         keep = ({});
         activeTag = "";
         selectedUid = query && rows.length ? rows[0].uid : "";
@@ -129,7 +147,8 @@ Rectangle {
     }
 
     function submit() {
-        if (!service || field.text.trim() === "")
+        // Leave the draft in place until the new destination is known.
+        if (!service || pendingListStep || field.text.trim() === "")
             return;
         if (!service.add(field.text))
             return;
@@ -155,7 +174,40 @@ Rectangle {
         keep = Object.assign({}, keep, {
             [uid]: true
         });
+        if (hideCompleted && !r.completed && uid === selectedUid) {
+            const next = rows[selectedIndex + 1] || rows[selectedIndex - 1];
+            selectedUid = next ? next.uid : "";
+        }
         service.setDone(uid, !r.completed);
+    }
+
+    function stepList(delta) {
+        if (!service)
+            return;
+        pendingListStep = 0;
+        if (!service.stepList(delta)) {
+            if (loadingLists) {
+                pendingListStep = delta;
+                return;
+            }
+            if (!service.configured)
+                noteText = "Set up Nextcloud to switch lists";
+            else if (service.status.listCount === 1)
+                noteText = "Only one task list available · Ctrl+R refreshes lists";
+            else
+                noteText = "Task lists unavailable · Ctrl+R to refresh";
+            noteTimer.restart();
+            return;
+        }
+        // A task id, a tag and a pending undo belong to the old list.
+        // Keep the draft and cursor so the next Enter saves it here.
+        keep = ({});
+        activeTag = "";
+        undoTimer.stop();
+        undoText = "";
+        noteText = "";
+        selectedUid = query && rows.length ? rows[0].uid : "";
+        Qt.callLater(positionSelection);
     }
 
     // The selection moves to the row that takes the deleted one's place --
@@ -203,6 +255,7 @@ Rectangle {
         const r = selectedIndex >= 0 ? rows[selectedIndex] : rows[0];
         if (!r)
             return;
+        pendingListStep = 0;
         _draftAside = field.text;
         keep = Object.assign({}, keep, {
             [r.uid]: true
@@ -251,7 +304,9 @@ Rectangle {
     }
 
     function stepBack() {
-        if (editing) {
+        if (pendingListStep) {
+            pendingListStep = 0;
+        } else if (editing) {
             leaveEdit();
         } else if (activeTag) {
             activeTag = "";
@@ -267,9 +322,23 @@ Rectangle {
         return event.modifiers === Qt.AltModifier && (event.key === Qt.Key_H || event.key === Qt.Key_L);
     }
 
+    function listShortcut(event) {
+        return event.modifiers === Qt.ControlModifier && (event.key === Qt.Key_H || event.key === Qt.Key_N || event.key === Qt.Key_P);
+    }
+
     function handleKey(event) {
         const ctrl = (event.modifiers & Qt.ControlModifier) !== 0;
         const shift = (event.modifiers & Qt.ShiftModifier) !== 0;
+        if (listShortcut(event)) {
+            if (!editing) {
+                if (event.key === Qt.Key_H)
+                    hideCompleted = !hideCompleted;
+                else
+                    stepList(event.key === Qt.Key_N ? 1 : -1);
+            }
+            event.accepted = true;
+            return;
+        }
         if (tagShortcut(event)) {
             if (!editing) {
                 const delta = event.key === Qt.Key_H ? -1 : 1;
@@ -362,7 +431,9 @@ Rectangle {
         const filtered = query !== _lastQuery || activeTag !== _lastTag;
         _lastQuery = query;
         _lastTag = activeTag;
-        if (filtered && !editing)
+        const firstResults = _rowCount === 0 && rows.length > 0;
+        const hiddenSelection = hideCompleted && selectedUid && selectedIndex < 0;
+        if (!editing && (filtered || firstResults || hiddenSelection))
             selectedUid = query && rows.length ? rows[0].uid : "";
         if (!filtered && rows.length === _rowCount)
             return;
@@ -430,9 +501,15 @@ Rectangle {
                 spacing: 1
 
                 Row {
+                    id: heading
+
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 0
                     spacing: Theme.spacingS
 
                     StyledText {
+                        id: title
+
                         text: "Quick Notes"
                         font.pixelSize: Theme.fontSizeLarge + 2
                         font.weight: Font.Medium
@@ -443,15 +520,21 @@ Rectangle {
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         height: listChip.implicitHeight + 4
-                        width: listChip.implicitWidth + Theme.spacingS * 2
+                        width: Math.max(0, Math.min(listChip.implicitWidth + Theme.spacingS * 2, heading.width - title.width - heading.spacing))
                         radius: height / 2
                         color: Theme.surfaceContainerHigh
 
                         StyledText {
                             id: listChip
 
+                            readonly property var status: card.service?.status
+                            readonly property string position: status?.listCount > 1 && status.listIndex >= 0 ? (status.listIndex + 1) + "/" + status.listCount + " · " : ""
+
                             anchors.centerIn: parent
-                            text: (card.service ? card.service.listTitle : "main") + " · " + card.openCount + " open"
+                            width: Math.max(0, parent.width - Theme.spacingS * 2)
+                            text: position + (card.service ? card.service.listTitle : "main") + " · " + card.openCount + " open" + (card.hideCompleted ? " · done hidden" : "")
+                            textFormat: Text.PlainText
+                            elide: Text.ElideMiddle
                             font.pixelSize: Theme.fontSizeSmall
                             color: Theme.surfaceVariantText
                         }
@@ -462,7 +545,17 @@ Rectangle {
                     readonly property bool plainSync: !card.editing && card.noteText === "" && !card.undoActive
 
                     Layout.fillWidth: true
-                    text: card.editing ? "Editing “" + card._editTitle + "” — Enter saves it, Esc leaves it as it was" : card.noteText !== "" ? card.noteText : card.undoActive ? "Deleted “" + card.undoText + "” — Ctrl+Z brings it back" : card.syncLine.text
+                    text: {
+                        if (card.editing)
+                            return "Editing “" + card._editTitle + "” — Enter saves it, Esc leaves it as it was";
+                        if (card.pendingListStep)
+                            return "Finding task lists… Wait to save or press Esc to stay here";
+                        if (card.noteText)
+                            return card.noteText;
+                        if (card.undoActive)
+                            return "Deleted “" + card.undoText + "” — Ctrl+Z brings it back";
+                        return card.syncLine.text;
+                    }
                     color: card.editing ? Theme.primary : plainSync && card.syncLine.error ? Theme.error : Theme.surfaceVariantText
                     font.pixelSize: Theme.fontSizeSmall
                     elide: Text.ElideRight
@@ -669,7 +762,7 @@ Rectangle {
                     // before any shortcut of the window's is asked.
                     Keys.forwardTo: [editKeys]
                     Keys.onShortcutOverride: event => {
-                        if (editKeys.claims(event) || card.tagShortcut(event))
+                        if (editKeys.claims(event) || card.tagShortcut(event) || card.listShortcut(event))
                             event.accepted = true;
                     }
                     Keys.onPressed: event => card.handleKey(event)
@@ -691,7 +784,7 @@ Rectangle {
         StyledText {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
-            text: card.editing ? "Enter save the change · Shift+Enter new line · Ctrl+W/U delete a word / all · Esc leave it as it was" : "Enter save · Shift+Enter new line · Ctrl+J/K move" + (tagBar.visible ? " · Alt+H/L tags" : "") + " · Ctrl+Enter done · Ctrl+E edit · Ctrl+Shift+C copy · Ctrl+Del delete · Ctrl+R sync · Esc close"
+            text: card.editing ? "Enter save the change · Shift+Enter new line · Ctrl+W/U delete a word / all · Esc leave it as it was" : "Enter save · Shift+Enter new line · Ctrl+J/K move · Ctrl+N/P lists · Ctrl+H " + (card.hideCompleted ? "show done" : "hide done") + (tagBar.visible ? " · Alt+H/L tags" : "") + " · Ctrl+Enter done · Ctrl+E edit · Ctrl+Shift+C copy · Ctrl+Del delete · Ctrl+R sync · Esc close"
             font.pixelSize: Theme.fontSizeSmall - 1
             color: Theme.surfaceVariantText
             opacity: 0.8

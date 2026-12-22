@@ -47,6 +47,7 @@ const cache = {};
 const ICal = load("ical.js", cache);
 const Dav = load("dav.js", cache);
 const Sync = load("sync.js", cache);
+const Lists = load("lists.js", cache);
 const View = load("view.js", cache);
 
 // Objects made inside a sandbox have its prototypes; compare them as data.
@@ -1127,6 +1128,158 @@ test("engine: not set up -- it says so and sends nothing", async () => {
     assert.strictEqual(h.tasks().length, 1);
 });
 
+// ---------------------------------------------------- switching task lists
+
+function notebook(srv, saved, settings = account()) {
+    let requests = 0;
+    let now = Date.now();
+    const manager = Lists.createManager({
+        request: (req, done) => {
+            requests++;
+            srv.request(req, result => {
+                requests--;
+                done(result);
+            });
+        },
+        now: () => now,
+        changed: () => {},
+        finished: () => {}
+    });
+    manager.restore(saved, settings);
+    return {
+        manager,
+        advance: ms => now += ms,
+        idle: async () => {
+            for (let i = 0; requests && i < 60; i++)
+                await new Promise(resolve => setImmediate(resolve));
+            assert.strictEqual(requests, 0);
+        }
+    };
+}
+
+test("lists: switching mid-request keeps replies and edits on the right list", async () => {
+    const srv = fakeServer();
+    srv.put("main", "a.ics", ICal.newTodo("a", "personal", 1));
+    srv.put("work", "a.ics", ICal.newTodo("a", "office", 1));
+    const { manager, idle } = notebook(srv);
+    manager.sync(false);
+    await idle();
+    assert.strictEqual(manager.status().listCount, 2, "event-only calendars skipped");
+    manager.current.edit("a", "groceries");
+    manager.push();
+    assert.ok(manager.step(1));
+    assert.strictEqual(manager.status().listTitle, "Work");
+    manager.sync(false);
+    await idle();
+    assert.strictEqual(manager.current.tasks()[0].summary, "office");
+    manager.current.setDone("a", true);
+    manager.step(-1);
+    manager.push();
+    await idle();
+    assert.strictEqual(manager.current.tasks()[0].summary, "groceries");
+    assert.strictEqual(manager.current.tasks()[0].completed, false);
+    assert.strictEqual(ICal.readTask(srv.lists.work.objects["a.ics"].ics).completed, true);
+    assert.strictEqual(ICal.readTask(srv.lists.main.objects["a.ics"].ics).summary, "groceries");
+});
+
+test("lists: offline queues and delayed deletes survive switching and restart", async () => {
+    const srv = fakeServer();
+    srv.put("work", "old.ics", ICal.newTodo("old", "remove me", 1));
+    const first = notebook(srv);
+    first.manager.sync(false);
+    await first.idle();
+    first.manager.step(-1);
+    first.manager.sync(false);
+    await first.idle();
+    srv.offline = true;
+    first.manager.current.remove("old");
+    const office = first.manager.current.add("office");
+    first.manager.step(1);
+    const home = first.manager.current.add("home");
+    first.manager.push();
+    await first.idle();
+    const saved = plain(first.manager.snapshot());
+    assert.ok(!JSON.stringify(saved).includes(srv.password));
+    const second = notebook(srv, saved);
+    assert.strictEqual(second.manager.status().waiting, 3);
+    assert.ok(second.manager.status().nextDueMs > 0);
+    assert.strictEqual(second.manager.current.tasks()[0].uid, home);
+    second.manager.step(1);
+    assert.deepStrictEqual(plain(second.manager.current.tasks().map(t => t.uid)), [office]);
+    second.manager.step(-1);
+    srv.offline = false;
+    second.advance(Sync.UNDO_MS + 1);
+    second.manager.sync(false);
+    await second.idle();
+    assert.deepStrictEqual(Object.keys(srv.lists.main.objects), [home + ".ics"]);
+    assert.deepStrictEqual(Object.keys(srv.lists.work.objects), [office + ".ics"]);
+    assert.strictEqual(second.manager.status().waiting, 0);
+});
+
+test("lists: changing the starting list preserves unsent work in each list", async () => {
+    const srv = fakeServer();
+    const first = notebook(srv);
+    first.manager.sync(false);
+    await first.idle();
+    const home = first.manager.current.add("at home");
+    first.manager.step(1);
+    const office = first.manager.current.add("at work");
+    const work = account({listName: "work"});
+    first.manager.configure(work);
+    assert.strictEqual(first.manager.status().listTitle, "Work");
+    assert.strictEqual(first.manager.status().waiting, 2);
+    const saved = plain(first.manager.snapshot());
+    assert.strictEqual(notebook(srv, saved, work).manager.current.tasks()[0].uid, office);
+    const second = notebook(srv, saved, account());
+    assert.strictEqual(second.manager.current.tasks()[0].uid, home);
+    second.manager.sync(false);
+    await second.idle();
+    assert.deepStrictEqual(Object.keys(srv.lists.main.objects), [home + ".ics"]);
+    assert.deepStrictEqual(Object.keys(srv.lists.work.objects), [office + ".ics"]);
+});
+
+test("lists: a single task list stays selected and foreign cached lists are ignored", async () => {
+    const srv = fakeServer();
+    delete srv.lists.work;
+    const first = notebook(srv);
+    first.manager.sync(false);
+    await first.idle();
+    const saved = plain(first.manager.snapshot());
+    const url = "https://elsewhere.invalid/work/";
+    saved.lists.push({ url, name: "Work", slug: "work" });
+    saved.otherLists[url] = { version: 1, listUrl: url };
+    const { manager } = notebook(srv, saved);
+    assert.strictEqual(manager.status().listCount, 1);
+    assert.strictEqual(manager.step(1), false);
+    assert.strictEqual(manager.step(-1), false);
+    assert.strictEqual(manager.status().listTitle, "Main");
+    assert.deepStrictEqual(Object.keys(manager.snapshot().otherLists), []);
+});
+
+test("lists: older caches and direct links find sibling lists and refresh on demand", async () => {
+    const srv = fakeServer();
+    const old = harness(srv);
+    old.engine.configure(account());
+    await old.run("sync");
+    const legacy = notebook(srv, plain(old.engine.snapshot()));
+    legacy.manager.sync(false);
+    await legacy.idle();
+    assert.strictEqual(legacy.manager.status().listCount, 2);
+    assert.ok(legacy.manager.step(1));
+    const linked = notebook(srv, null, account({server: SERVER + "/remote.php/dav/calendars/neo/work/"}));
+    linked.manager.sync(false);
+    await linked.idle();
+    assert.strictEqual(linked.manager.status().listTitle, "Work");
+    assert.ok(linked.manager.step(-1));
+    assert.strictEqual(linked.manager.status().listTitle, "Main");
+    srv.lists.personal.comps.push("VTODO");
+    linked.manager.sync(true);
+    await linked.idle();
+    assert.strictEqual(linked.manager.status().listCount, 3);
+    linked.manager.step(1);
+    assert.strictEqual(linked.manager.status().listTitle, "Personal");
+});
+
 // ================================================ the window, by its keys
 
 test("card: the keys, pressed for real under qmltestrunner", () => {
@@ -1291,7 +1444,8 @@ async function live() {
         }
         if (!up)
             throw new Error("radicale did not start: " + stderr);
-        const mk = (name, display, comps) => raw("MKCALENDAR", base + "/neo/" + name + "/", {
+        const mk = (name, display, comps, user = "neo") => raw("MKCALENDAR", base + "/" + user + "/" + name + "/", {
+            "Authorization": Dav.basicAuth(user, "secret"),
             "Content-Type": "application/xml"
         }, '<?xml version="1.0" encoding="utf-8"?><C:mkcalendar xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav"><D:set><D:prop><D:displayname>' + display + "</D:displayname><C:supported-calendar-component-set>" + comps.map(c => '<C:comp name="' + c + '"/>').join("") + "</C:supported-calendar-component-set></D:prop></D:set></C:mkcalendar>");
         // The plugin never makes a list (XMLHttpRequest cannot send
@@ -1407,16 +1561,8 @@ async function live() {
                 console.log("     (skipped: no qtdeclarative for quickshell found)");
                 return;
             }
-            const made = await new Promise(resolve => httpRequest({
-                method: "MKCALENDAR",
-                url: base + "/qml/main/",
-                headers: {
-                    "Authorization": Dav.basicAuth("qml", "secret"),
-                    "Content-Type": "application/xml"
-                },
-                body: '<?xml version="1.0" encoding="utf-8"?><C:mkcalendar xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav"><D:set><D:prop><D:displayname>main</D:displayname><C:supported-calendar-component-set><C:comp name="VTODO"/></C:supported-calendar-component-set></D:prop></D:set></C:mkcalendar>'
-            }, resolve));
-            assert.strictEqual(made.status, 201, "MKCALENDAR /qml/main/");
+            for (const name of ["main", "work"])
+                assert.strictEqual((await mk(name, name, ["VTODO"], "qml")).status, 201, "MKCALENDAR /qml/" + name + "/");
             const r = runQmlTest(qt, path.join(__dirname, "qml", "XhrLiveTest.qml"), {
                 "config.js": ".pragma library\nvar BASE = " + JSON.stringify(base) + ";\nvar USER = \"qml\";\n"
             });

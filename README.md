@@ -550,6 +550,8 @@ chips under each task. Click a chip above the list to filter by that tag.
 |---|---|
 | `Enter` / `Shift+Enter` | save the task / a new line (the first line is its title, the rest its notes) |
 | `Ctrl+K` / `Ctrl+J` | move up / down through the tasks |
+| `Ctrl+N` / `Ctrl+P` | next / previous Nextcloud task list, keeping the draft |
+| `Ctrl+H` | hide completed tasks, including search results, or restore the usual view |
 | `Alt+H` / `Alt+L` | cycle backward / forward through the tags and **All** |
 | `Ctrl+Enter` | done, or not done again |
 | `Ctrl+E` | edit it — its text goes into the field; `Enter` saves, `Esc` leaves it as it was |

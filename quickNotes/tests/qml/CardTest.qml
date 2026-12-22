@@ -53,6 +53,7 @@ Item {
         function init() {
             field = findChild(card, "field");
             field.text = "";
+            card.hideCompleted = false;
             root.closes = 0;
             svc.seed();
             card.opened();
@@ -140,6 +141,93 @@ Item {
             compare(field.text, "x");
             verify(!task("x"));
             verify(svc.tasks.every(t => !t.completed || t.summary === "ancient"));
+        }
+
+        function test_ctrl_h_hides_completed_even_during_search() {
+            field.text = "a";
+            field.cursorPosition = 0;
+            compare(card.rows.length, 4);
+            ctrl(Qt.Key_H);
+            verify(card.hideCompleted);
+            verify(!shown("ancient"));
+            compare(card.selectedUid, uidOf("gamma"));
+            ctrl(Qt.Key_Return);
+            verify(task("gamma").completed);
+            verify(!shown("gamma"));
+            compare(card.selectedUid, uidOf("beta"));
+            ctrl(Qt.Key_H);
+            compare(card.rows.length, 4);
+            compare(card.selectedUid, uidOf("beta"));
+            compare(field.text, "a");
+            compare(field.cursorPosition, 0);
+            ctrl(Qt.Key_U);
+            verify(!shown("ancient"), "normal age rules apply again");
+            verify(shown("gamma"));
+            ctrl(Qt.Key_H);
+            verify(!shown("gamma"));
+        }
+
+        function test_ctrl_n_p_cycle_lists_and_keep_draft() {
+            keyClick(Qt.Key_H, Qt.AltModifier);
+            field.text = "beta";
+            field.cursorPosition = 2;
+            ctrl(Qt.Key_H);
+            ctrl(Qt.Key_N);
+            compare(svc.listTitle, "school");
+            compare(card.activeTag, "");
+            compare(card.selectedUid, "");
+            verify(card.hideCompleted);
+            compare(field.text, "beta");
+            compare(field.cursorPosition, 2);
+            ctrl(Qt.Key_N);
+            compare(svc.listTitle, "work");
+            ctrl(Qt.Key_N);
+            compare(svc.listTitle, "main", "wraps forward");
+            compare(card.selectedUid, uidOf("beta"));
+            ctrl(Qt.Key_P);
+            compare(svc.listTitle, "work", "wraps backward");
+            keyClick(Qt.Key_Return);
+            const created = uidOf("beta");
+            verify(task("beta"));
+            ctrl(Qt.Key_P);
+            compare(svc.listTitle, "school");
+            verify(!task("beta"));
+            ctrl(Qt.Key_P);
+            compare(svc.listTitle, "main");
+            verify(uidOf("beta") !== created);
+            ctrl(Qt.Key_P);
+            compare(uidOf("beta"), created);
+        }
+
+        function test_first_list_shortcut_waits_for_discovery_and_can_be_cancelled() {
+            svc.seed(true);
+            field.text = "draft";
+            ctrl(Qt.Key_P);
+            compare(svc.listTitle, "main");
+            keyClick(Qt.Key_Return);
+            verify(!task("draft"), "do not save in the previous list");
+            svc.seed();
+            tryCompare(svc, "listTitle", "work");
+            compare(field.text, "draft");
+            svc.seed(true);
+            ctrl(Qt.Key_N);
+            keyClick(Qt.Key_Escape);
+            compare(card.pendingListStep, 0);
+            svc.seed();
+            compare(svc.listTitle, "main");
+            compare(root.closes, 0);
+        }
+
+        function test_list_shortcuts_leave_an_edit_in_place() {
+            ctrl(Qt.Key_E);
+            ctrl(Qt.Key_N);
+            ctrl(Qt.Key_P);
+            ctrl(Qt.Key_H);
+            verify(card.editing);
+            compare(svc.listTitle, "main");
+            compare(field.text, "gamma\ng notes");
+            verify(!card.hideCompleted);
+            keyClick(Qt.Key_Escape);
         }
 
         function test_ctrl_delete_deletes_and_ctrl_z_brings_it_back() {

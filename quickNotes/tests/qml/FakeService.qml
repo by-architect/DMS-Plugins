@@ -1,5 +1,6 @@
 import QtQuick
 import "sync.js" as Sync
+import "lists.js" as Lists
 import "ical.js" as ICal
 
 // What QuickNotesCard needs of QuickNotesService, over the real sync engine
@@ -23,20 +24,26 @@ Item {
         })
     property bool configured: true
     property int keepDoneHours: 24
-    readonly property string listTitle: "main"
-    readonly property bool syncing: false
+    readonly property string listTitle: status.listTitle
+    readonly property bool syncing: status.running !== ""
     property int syncs: 0
     property var engine: null
+    property var lists: null
     // What copy() was last given, and how many times.
     property string copied: ""
     property int copies: 0
 
     function refresh() {
+        engine = lists.current;
         tasks = engine.tasks();
-        status = engine.status();
+        status = lists.status();
     }
 
-    function seed() {
+    function stepList(delta) {
+        return lists.step(delta);
+    }
+
+    function seed(loading) {
         syncs = 0;
         copied = "";
         copies = 0;
@@ -58,18 +65,23 @@ Item {
         put("b", "beta", 20, "Work");
         put("g", "gamma\ng notes", 10, "Home");
         put("x", "ancient", 60 * 24 * 40, "", 30 * 86400000);
-        engine = Sync.createEngine({
+        const manager = Lists.createManager({
             request: (req, done) => done({
                     status: 0,
                     error: "offline"
                 }),
             now: () => Date.now(),
-            changed: () => root.refresh(),
+            changed: () => {
+                if (root.lists === manager)
+                    root.refresh();
+            },
             finished: () => {}
         });
-        engine.restore({
+        const account = { server: "https://example.invalid/", listName: "main" };
+        manager.restore({
             version: 1,
-            accountKey: "",
+            accountKey: Sync.accountKey(account),
+            lists: loading ? [] : ["work", "main", "school"].map(name => ({name: name, slug: name, url: account.server + name + "/"})),
             listUrl: "https://example.invalid/main/",
             listTitle: "main",
             ctag: "1",
@@ -79,8 +91,11 @@ Item {
             lastSyncMs: now,
             lastError: "",
             lastErrorKind: ""
-        });
+        }, account);
+        lists = manager;
         refresh();
+        if (loading)
+            status = Object.assign({}, status, { running: "sync" });
     }
 
     function add(text) {

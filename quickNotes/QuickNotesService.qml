@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs.Common
 import qs.Services
-import "sync.js" as Sync
+import "lists.js" as Lists
 
 // The task list and its sync, for the life of the plugin. The daemon owns
 // one of these; the window, the settings page and IPC all go through it.
@@ -63,6 +63,7 @@ Item {
     readonly property bool syncing: status.running !== ""
     readonly property string listTitle: status.listTitle || listName
 
+    property var lists: null
     property var engine: null
     property bool _alive: true
     // A wrong password is not tried again on the timer -- Nextcloud throttles
@@ -131,10 +132,24 @@ Item {
     }
 
     function syncNow() {
-        if (!engine)
+        if (!lists)
             return;
         _authBlocked = false;
-        engine.sync(true);
+        lists.sync(true);
+    }
+
+    function stepList(delta) {
+        if (!lists || !lists.step(delta)) {
+            if (lists && !status.listCount && !syncing) {
+                _tick();
+                _showList();
+            }
+            return false;
+        }
+        // Change the destination before the next key can edit or add a task.
+        _showList();
+        _tick();
+        return true;
     }
 
     function setPassword(password) {
@@ -155,7 +170,7 @@ Item {
         const lines = [];
         lines.push("server:   " + (root.server || "(not set)") + (root.user ? " as " + root.user : ""));
         lines.push("password: " + (root.passwordFile ? "from " + root.passwordFile + (root.passwordFileError ? " (" + root.passwordFileError + ")" : "") : (root.hasStoredPassword ? "stored" : "(not set)")));
-        lines.push("list:     " + root.listName + (s.listUrl ? " -> " + s.listUrl : ""));
+        lines.push("list:     " + root.listTitle + (s.listUrl ? " -> " + s.listUrl : ""));
         lines.push("tasks:    " + root.tasks.filter(t => !t.completed).length + " open, " + root.tasks.filter(t => t.completed).length + " done");
         lines.push("queue:    " + s.waiting + " waiting" + (s.failed ? ", " + s.failed + " refused" : ""));
         lines.push("synced:   " + (s.lastSyncMs ? new Date(s.lastSyncMs).toISOString() : "never") + (s.running ? " (" + s.running + " running)" : ""));
@@ -172,12 +187,17 @@ Item {
 
     // ------------------------------------------------------------- engine
 
-    function _refresh() {
-        if (!engine || !_alive)
-            return;
+    function _showList() {
+        engine = lists.current;
         tasks = engine.tasks();
-        status = engine.status();
-        PluginService.savePluginState(pluginId, "cache", engine.snapshot());
+        status = lists.status();
+    }
+
+    function _refresh() {
+        if (!lists || !_alive)
+            return;
+        _showList();
+        PluginService.savePluginState(pluginId, "cache", lists.snapshot());
         // A delete waiting out its undo time goes the moment it may.
         const due = status.nextDueMs;
         if (due > 0) {
@@ -188,6 +208,8 @@ Item {
 
     function _finished(kind, err) {
         if (!err) {
+            if (lists && lists.hasPendingRetry())
+                return;
             _failures = 0;
             retryTimer.stop();
             return;
@@ -202,21 +224,24 @@ Item {
         retryTimer.restart();
     }
 
-    function _configure() {
-        if (!engine)
-            return;
-        engine.configure({
+    function _account() {
+        return {
             server: server,
             user: user,
             password: password,
             listName: listName
-        });
+        };
+    }
+
+    function _configure() {
+        if (lists)
+            lists.configure(_account());
     }
 
     function _tick() {
-        if (!engine || !configured || _authBlocked || _offline())
+        if (!lists || !configured || _authBlocked || _offline())
             return;
-        engine.sync(false);
+        lists.sync(false);
     }
 
     function _offline() {
@@ -228,8 +253,8 @@ Item {
 
         interval: 400
         onTriggered: {
-            if (root.engine && root.configured && !root._authBlocked)
-                root.engine.push();
+            if (root.lists && root.configured && !root._authBlocked)
+                root.lists.push();
         }
     }
 
@@ -386,14 +411,13 @@ Item {
     Component.onCompleted: {
         _loadSettings();
         _loadSecrets();
-        engine = Sync.createEngine({
+        lists = Lists.createManager({
             request: (req, done) => transport.request(req, done),
             now: () => Date.now(),
             changed: () => Qt.callLater(root._refresh),
             finished: (kind, err) => root._finished(kind, err)
         });
-        engine.restore(PluginService.loadPluginState(pluginId, "cache", null));
-        _configure();
+        lists.restore(PluginService.loadPluginState(pluginId, "cache", null), _account());
         _refresh();
         firstSync.start();
     }

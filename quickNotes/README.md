@@ -2,8 +2,8 @@
 
 Jot a task down without waiting for anything: a keybind opens a card with a
 field at the bottom and your tasks as lines above it, newest nearest to the
-field. The tasks are a Nextcloud Tasks list — `main` unless you pick another —
-kept in step in the background.
+field. Quick Notes opens your starting Nextcloud task list (`main` by
+default) and keeps it in sync in the background.
 
 ```
 ┌────────────────────────────────────────────────────────────┐
@@ -54,6 +54,26 @@ tags in alphabetical order. Typing narrows the list within the selected
 tag. Saving a new task returns to **All** so you can see it. Set tags in
 Nextcloud Tasks.
 
+## Switching lists and hiding completed tasks
+
+Press `Ctrl+N` for the next Nextcloud task list or `Ctrl+P` for the previous
+one. The lists wrap in alphabetical order. The header shows the current
+list and its position. Press `Ctrl+R` to refresh the lists after adding or
+renaming one in Nextcloud.
+
+If Quick Notes is still finding your lists, the shortcut waits for them.
+Press `Esc` to cancel the switch or wait for the new list name before saving.
+
+Switching lists keeps your draft, resets the tag filter to **All** and
+searches the new list. Press `Enter` to save there. Each list keeps its own
+tasks and unsent changes, even offline and across restarts. Reopening the
+window keeps the current list. Restarting the plugin opens the starting list.
+
+Press `Ctrl+H` to hide every completed task, including search results and
+tasks you just finished. Press it again to restore the usual time limit
+and search results. This filter applies across lists until you switch it
+off or restart the plugin. Finish or cancel an edit before using these keys.
+
 ## Keys
 
 The field keeps the keyboard while you move the highlight with Ctrl+J/K.
@@ -64,6 +84,8 @@ Ctrl+Enter, Ctrl+Delete, Ctrl+E and Ctrl+Shift+C act on the highlighted task.
 | `Enter` | save what is typed as a new task |
 | `Shift+Enter` | a new line: the first line is the task's title, the rest its notes |
 | `Ctrl+K` / `Ctrl+J` | move the selection up / down; down from the bottom task is back to the field |
+| `Ctrl+N` / `Ctrl+P` | next / previous Nextcloud task list |
+| `Ctrl+H` | hide completed tasks or return to the usual view |
 | `↑` / `↓` | the same, while the field is empty |
 | `Alt+H` / `Alt+L` | move to the previous / next tag, wrapping through **All** |
 | `Ctrl+Enter` | mark the selected task done, or not done again |
@@ -74,7 +96,7 @@ Ctrl+Enter, Ctrl+Delete, Ctrl+E and Ctrl+Shift+C act on the highlighted task.
 | `Ctrl+W` / `Ctrl+U` | delete the word before the cursor / everything in the field (`Ctrl+Z` puts either back) |
 | `Ctrl+Delete` | delete the selected task (with nothing selected, it is the field's own delete-next-word) |
 | `Ctrl+Z` | while "Deleted … — Ctrl+Z brings it back" shows (8 seconds), bring the deleted task back; otherwise the field's own undo |
-| `Ctrl+R` | sync now (also tries again a change the server refused) |
+| `Ctrl+R` | sync now, refresh the available lists and retry refused changes |
 | `Esc` | leave an edit, reset the tag filter, drop the selection, then close |
 
 Clicking works too: a task's circle marks it done, the ✕ that shows on hover
@@ -131,9 +153,9 @@ Under **Settings → Plugins → Quick Notes**:
 | User name | your Nextcloud login |
 | App password | make one under Nextcloud's **Personal settings → Security → Devices & sessions → Create new app password** |
 | Password file | instead of the app password above: a file holding it, such as an agenix or sops-nix secret; read again whenever it changes |
-| Task list | the list's name, `main` by default; capitals do not matter, and the list's address name works too |
+| Starting task list | the name or address name of the list to open at startup, `main` by default, ignoring case |
 | Read the list every | 1–60 minutes, 5 by default |
-| Keep done tasks in the list | for an hour, a day (default), a week, always, or not at all — a task you mark stays until the window closes either way |
+| Keep done tasks in the list | for an hour, a day (default), a week, always, or never. Tasks you just finished stay visible until you close the window, switch lists or hide them with `Ctrl+H` |
 
 The list is found the way CalDAV clients find one: from the address, through
 Nextcloud's `remote.php/dav` (also under a subfolder install), your account,
@@ -158,7 +180,7 @@ add goes up once it is.
 |---|---|---|
 | Settings | `~/.config/DankMaterialShell/plugin_settings.json` | the address, user name, list and timings — no password |
 | App password | `~/.local/share/DankMaterialShell/plugins/quickNotes/secrets.json` | created mode 0600 (written under `umask 077`, so never readable by anyone else even for a moment); never shown in the settings again |
-| The list and the queue | `~/.local/state/DankMaterialShell/plugins/quickNotes_state.json` | what was last read from the server and what has not been sent yet |
+| Lists and queues | `~/.local/state/DankMaterialShell/plugins/quickNotes_state.json` | the available lists and each visited list's tasks and unsent changes |
 
 The password is kept out of the settings file because that file sits next to
 every other plugin's settings — and on a system that manages it with

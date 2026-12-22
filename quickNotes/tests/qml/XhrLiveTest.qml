@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "sync.js" as Sync
+import "lists.js" as Lists
 import "config.js" as Config
 
 // The sync engine over DavTransport.qml -- Qt's own XMLHttpRequest, the way
@@ -23,8 +24,8 @@ TestCase {
         timeoutMs: 10000
     }
 
-    function makeEngine(password) {
-        return Sync.createEngine({
+    function environment() {
+        return {
             request: (req, done) => transport.request(req, done),
             now: () => Date.now() + tc.skew,
             changed: () => {},
@@ -32,7 +33,11 @@ TestCase {
                 kind: kind,
                 err: err
             }
-        });
+        };
+    }
+
+    function makeEngine() {
+        return Sync.createEngine(environment());
     }
 
     function run(e, kind) {
@@ -130,5 +135,27 @@ TestCase {
         });
         const r = run(gone, "sync");
         compare(r.err.kind, "retry");
+    }
+
+    function test_7_switch_lists_and_save_to_the_selected_one() {
+        const settings = { server: Config.BASE, user: Config.USER, password: "secret", listName: "main" };
+        const lists = Lists.createManager(environment());
+        lists.configure(settings);
+        compare(run(lists, "sync").err, null);
+        compare(lists.status().listCount, 2);
+        verify(lists.step(1));
+        compare(lists.status().listTitle, "work");
+        const uid = lists.current.add("for work");
+        compare(run(lists, "push").err, null);
+        verify(lists.step(-1));
+        compare(run(lists, "sync").err, null);
+        compare(lists.status().listTitle, "main");
+        compare(lists.current.tasks().length, 0);
+
+        const other = makeEngine();
+        other.configure(Object.assign({}, settings, { listName: "work" }));
+        compare(run(other, "sync").err, null);
+        compare(other.tasks()[0].uid, uid);
+        compare(other.tasks()[0].summary, "for work");
     }
 }
