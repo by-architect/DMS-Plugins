@@ -15,6 +15,22 @@ The server needs management access enabled for this machine. MatrixProject
 uses the `cliproxyapi-management` vault entry for this password. The key for
 model requests has different permissions. The widget needs Bash, curl and jq.
 
+### If the widget disappears after a restart
+
+Open **Settings → Plugins → All** and search for **CLIProxyAPI Usage**.
+The default **Enabled** filter hides disabled plugins. If the entry is
+missing under **All**, check that `~/.config/DankMaterialShell/plugins/cliProxyUsage/plugin.json`
+is readable. Restore the [link to your clone](../README.md#from-a-clone)
+if needed, then run these commands on the desktop.
+
+```sh
+dms ipc call plugin-scan scan
+dms ipc call plugins enable cliProxyUsage
+```
+
+If the plugin is enabled but the widget is still missing from the bar,
+add it under **Settings → DankBar**. Your existing password file can stay in place.
+
 ## Reading the widget
 
 - Click the ring to see the account, reset countdowns and recent activity.
