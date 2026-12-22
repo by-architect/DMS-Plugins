@@ -7,19 +7,22 @@ kept in step in the background.
 
 ```
 ┌────────────────────────────────────────────────────────────┐
-│ ✎ Quick Notes  main · 3 open                    ⟳   ✕      │
+│ ✎ Quick Notes  main · 2 open                    ⟳   ✕      │
 │   Synced 2 min ago                                         │
+│   [All]  [Errands]  [Home]                                 │
 │                                                            │
 │   ○ call the bank                                    3d    │
 │     about the card renewal                                 │
+│     [Errands]                                              │
 │   ◉ buy milk  (done: struck through, dimmed)         1h    │
+│     [Errands] [Home]                                       │
 │ ┌────────────────────────────────────────────────────────┐ │
 │ │ ○ dentist, Thursday                           ☁   now  │ │  ← selected (Ctrl+K)
 │ └────────────────────────────────────────────────────────┘ │
 │ ┌────────────────────────────────────────────────────────┐ │
-│ │ + A new task — Enter saves it, / searches              │ │
+│ │ + Type to search · Enter saves a new task              │ │
 │ └────────────────────────────────────────────────────────┘ │
-│  Enter save · Shift+Enter new line · Ctrl+J/K move · …     │
+│  Enter save · Shift+Enter new line · Alt+H/L tags · …      │
 └────────────────────────────────────────────────────────────┘
 ```
 
@@ -31,14 +34,30 @@ Bind the IPC call to a key under **Settings → Keybinds → Add → Spawn**:
 dms ipc call quickNotes toggle
 ```
 
-Esc closes it, and so does a click outside the card. Whatever you had typed
-and not saved is still in the field next time — a search is not.
+Esc closes it, and so does a click outside the card. Your draft is still
+in the field next time, with **All** tags selected.
+
+## Search and tags
+
+Type in the task field to search as you write. Each word can appear in the
+title or notes, even on tasks completed long ago. Capitals and accents don't
+matter, so `istanbul` finds “İstanbul” and `cay` finds “çay”. A slash is
+ordinary text.
+
+The first match above the field is selected. Type `dentist` and press
+`Ctrl+Enter` to mark the match done. Pressing `Enter` alone saves a new
+task, even when there's a match. `Ctrl+U` clears the field.
+
+Tags from Nextcloud Tasks appear as chips under each task. Click a chip
+above the list or use `Alt+H` and `Alt+L` to cycle through **All** and the
+tags in alphabetical order. Typing narrows the list within the selected
+tag. Saving a new task returns to **All** so you can see it. Set tags in
+Nextcloud Tasks.
 
 ## Keys
 
-The field has the keyboard the whole time, so typing always types. The
-selected task is a highlight you move with Ctrl+J/K; Ctrl+Enter, Ctrl+Delete,
-Ctrl+E and Ctrl+Shift+C act on it.
+The field keeps the keyboard while you move the highlight with Ctrl+J/K.
+Ctrl+Enter, Ctrl+Delete, Ctrl+E and Ctrl+Shift+C act on the highlighted task.
 
 | Key | Does |
 |---|---|
@@ -46,6 +65,7 @@ Ctrl+E and Ctrl+Shift+C act on it.
 | `Shift+Enter` | a new line: the first line is the task's title, the rest its notes |
 | `Ctrl+K` / `Ctrl+J` | move the selection up / down; down from the bottom task is back to the field |
 | `↑` / `↓` | the same, while the field is empty |
+| `Alt+H` / `Alt+L` | move to the previous / next tag, wrapping through **All** |
 | `Ctrl+Enter` | mark the selected task done, or not done again |
 | `Ctrl+E` | edit the selected task — with nothing selected, the newest: its title, and its notes on the lines after, go into the field, and whatever was typed there waits |
 | `Enter`, while editing | save the change (left blank, or unchanged, nothing changes) and give the field back what was in it |
@@ -54,18 +74,11 @@ Ctrl+E and Ctrl+Shift+C act on it.
 | `Ctrl+W` / `Ctrl+U` | delete the word before the cursor / everything in the field (`Ctrl+Z` puts either back) |
 | `Ctrl+Delete` | delete the selected task (with nothing selected, it is the field's own delete-next-word) |
 | `Ctrl+Z` | while "Deleted … — Ctrl+Z brings it back" shows (8 seconds), bring the deleted task back; otherwise the field's own undo |
-| `/` | start a search: text beginning with `/` filters the tasks instead of being a task |
-| `Enter`, while searching | back to the whole list with what you found still selected, the way Enter ends a search in vim |
 | `Ctrl+R` | sync now (also tries again a change the server refused) |
-| `Esc` | leave an edit, then the search, then drop the selection, then close |
+| `Esc` | leave an edit, reset the tag filter, drop the selection, then close |
 
 Clicking works too: a task's circle marks it done, the ✕ that shows on hover
 deletes it, and clicking a task selects it.
-
-A search looks for every word you type in the title and the notes, ignoring
-capitals and accents — `istanbul` finds "İstanbul", `cay` finds "çay" — and it
-looks through every task, done ones from long ago too. The best match is
-selected as you type, so `/dentist` then `Ctrl+Enter` marks it done.
 
 ## Nothing waits on the network
 
@@ -187,5 +200,5 @@ node tests/quicknotes.test.js --live   # plus the sync against a real CalDAV ser
 
 `scripts/test-plugin-all.sh` in the project runs the first, and
 `scripts/test-plugin-caldav.sh` the second. The window tests and the
-XMLHttpRequest run use the qmltestrunner of the Qt quickshell is built on, and
-are skipped where there is none.
+XMLHttpRequest run use Quickshell's Qt test runner or another Qt 6 runner
+in the Nix store. They are skipped if neither is available.

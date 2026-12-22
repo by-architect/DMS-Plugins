@@ -14,13 +14,26 @@ function fold(s) {
     return t.replace(/[̀-ͯ]/g, "").toLowerCase().replace(/ı/g, "i");
 }
 
+// Build the word list once per keystroke, before looking through the tasks.
+function _words(query) {
+    return fold(query).split(/\s+/).filter(Boolean);
+}
+
 // Every word of the query somewhere in the task's title or notes.
 function matches(task, query) {
-    const words = fold(query).split(/\s+/).filter(Boolean);
-    if (words.length === 0)
-        return true;
+    const words = Array.isArray(query) ? query : _words(query);
     const hay = fold(task.summary + "\n" + task.description);
     return words.every(w => hay.indexOf(w) >= 0);
+}
+
+// Keep the cycle stable as the draft changes. The empty name means All.
+function tagFilters(tasks) {
+    const tags = new Set();
+    for (const task of tasks) {
+        for (const tag of task.tags || [])
+            tags.add(tag);
+    }
+    return [""].concat(Array.from(tags).sort((a, b) => a.localeCompare(b)));
 }
 
 // Open tasks always; done ones for keepDoneHours after they were done (-1:
@@ -76,11 +89,14 @@ function order(tasks) {
 }
 
 // The rows for a bottom-to-top list: index 0 is the newest, the one right
-// above the field. `query` is null when not searching; a search looks
-// through every task, done ones from long ago too.
+// above the field. A nonblank draft searches even long-completed tasks.
 function rows(tasks, opts) {
-    const list = tasks || [];
-    const shown = opts.query !== null && opts.query !== undefined ? list.filter(t => matches(t, opts.query)) : list.filter(t => isVisible(t, opts.nowMs, opts.keepDoneHours, opts.keep));
+    const words = _words(opts.query);
+    const shown = (tasks || []).filter(t => {
+        if (opts.tag && (t.tags || []).indexOf(opts.tag) < 0)
+            return false;
+        return words.length ? matches(t, words) : isVisible(t, opts.nowMs, opts.keepDoneHours, opts.keep);
+    });
     return order(shown).reverse();
 }
 

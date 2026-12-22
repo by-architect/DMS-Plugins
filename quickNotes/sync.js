@@ -257,7 +257,7 @@ function createEngine(env) {
         return byUid;
     }
 
-    // Every task as it stands here: [{ uid, summary, description, completed,
+    // Every task as it stands here: [{ uid, summary, description, tags, completed,
     // completedAt, created, modified, parent, href, pending, failed }].
     // pending: a change to it has not reached the server yet; failed: the
     // server refused it, and why.

@@ -112,13 +112,14 @@ Item {
         }
 
         function test_ctrl_k_leaves_the_draft_alone() {
-            field.text = "draft";
+            field.text = "a";
             field.cursorPosition = 0;
             ctrl(Qt.Key_K);
-            compare(field.text, "draft", "not the field's delete-to-end-of-line");
-            compare(card.selectedUid, uidOf("gamma"));
+            compare(field.text, "a", "not the field's delete-to-end-of-line");
+            compare(card.selectedUid, uidOf("beta"));
             ctrl(Qt.Key_J);
-            compare(field.text, "draft");
+            compare(card.selectedUid, uidOf("gamma"));
+            compare(field.text, "a");
         }
 
         function test_ctrl_enter_marks_done_and_back() {
@@ -172,34 +173,46 @@ Item {
             compare(field.text, "", "typing undone");
         }
 
-        function test_slash_searches_and_enter_lands_on_the_match() {
-            keyClick(Qt.Key_Slash);
-            verify(card.searching);
+        function test_typing_searches_and_enter_still_saves() {
             keyClick(Qt.Key_B);
+            verify(card.searching);
             keyClick(Qt.Key_E);
             compare(card.rows.length, 1);
             compare(card.selectedUid, uidOf("beta"), "the match is picked");
             keyClick(Qt.Key_Return);
             compare(field.text, "");
             verify(!card.searching);
-            compare(card.selectedUid, uidOf("beta"), "still on it in the whole list");
-            compare(card.rows.length, 3);
-            verify(!task("/be"), "a search is never added as a task");
+            compare(card.selectedUid, "");
+            compare(card.rows.length, 4);
+            verify(task("be"), "Enter saves the draft with a match selected");
+            verify(task("beta"), "the match is unchanged");
         }
 
-        function test_search_finds_old_done_tasks_and_keeps_them_in_view() {
-            verify(!shown("ancient"), "hidden: done a month ago");
-            field.text = "/anc";
-            compare(card.selectedUid, uidOf("ancient"));
+        function test_slash_is_literal_in_a_new_task() {
+            keyClick(Qt.Key_Slash);
+            keyClick(Qt.Key_B);
+            compare(card.query, "/b");
+            compare(card.rows.length, 0, "a slash is part of the text");
             keyClick(Qt.Key_Return);
+            verify(task("/b"));
+            field.text = "/b";
+            compare(card.selectedUid, uidOf("/b"));
+        }
+
+        function test_search_finds_old_done_tasks_until_cleared() {
+            verify(!shown("ancient"), "hidden: done a month ago");
+            field.text = "anc";
             compare(card.selectedUid, uidOf("ancient"));
-            verify(shown("ancient"), "kept in view after the search");
+            ctrl(Qt.Key_U);
+            verify(!shown("ancient"));
+            compare(card.selectedUid, "");
+            field.text = "anc";
             keyClick(Qt.Key_Return, Qt.ControlModifier);
             verify(!task("ancient").completed, "and opened again right there");
         }
 
         function test_ctrl_enter_during_a_search_marks_the_match() {
-            field.text = "/gam";
+            field.text = "gam";
             keyClick(Qt.Key_Return, Qt.ControlModifier);
             verify(task("gamma").completed);
             verify(card.searching, "still searching");
@@ -207,25 +220,147 @@ Item {
 
         function test_search_ignores_case_and_accents() {
             svc.add("Çarşı İzni");
-            field.text = "/carsi izni";
+            field.text = "carsi izni";
             compare(card.rows.length, 1);
             compare(card.rows[0].summary, "Çarşı İzni");
-            field.text = "/NOTES";
+            field.text = "NOTES";
             compare(card.rows.length, 1, "the notes are searched too");
             compare(card.rows[0].summary, "gamma");
+            compare(card.selectedUid, uidOf("gamma"), "selected even when the count stays the same");
+        }
+
+        function test_alt_h_and_l_cycle_tags_and_all_in_both_directions() {
+            compare(card.activeTag, "");
+            keyClick(Qt.Key_H, Qt.AltModifier);
+            compare(card.activeTag, "Work");
+            compare(card.rows.length, 2);
+            verify(shown("alpha") && shown("beta"));
+            keyClick(Qt.Key_L, Qt.AltModifier);
+            compare(card.activeTag, "");
+            compare(card.rows.length, 3);
+            keyClick(Qt.Key_L, Qt.AltModifier);
+            compare(card.activeTag, "Errands");
+            compare(card.rows.length, 1);
+            verify(shown("alpha"));
+            keyClick(Qt.Key_L, Qt.AltModifier);
+            compare(card.activeTag, "Home");
+            compare(card.rows.length, 1);
+            verify(shown("gamma"));
+            keyClick(Qt.Key_H, Qt.AltModifier);
+            compare(card.activeTag, "Errands");
+            compare(field.text, "");
+        }
+
+        function test_cycling_tags_filters_the_draft_and_preserves_the_cursor() {
+            field.text = "a";
+            field.cursorPosition = 0;
+            keyClick(Qt.Key_L, Qt.AltModifier);
+            compare(card.selectedUid, uidOf("alpha"));
+            keyClick(Qt.Key_L, Qt.AltModifier);
+            compare(card.selectedUid, uidOf("gamma"));
+            compare(field.cursorPosition, 0);
+            compare(field.text, "a");
+            field.text = "be";
+            compare(card.rows.length, 0);
+            compare(card.selectedUid, "");
+            keyClick(Qt.Key_L, Qt.AltModifier);
+            compare(card.rows.length, 1);
+            compare(card.selectedUid, uidOf("beta"));
+            keyClick(Qt.Key_Return);
+            compare(card.activeTag, "");
+            compare(card.rows[0].summary, "be");
+            compare(card.rows[0].tags.length, 0, "a filter doesn't change what is saved");
+        }
+
+        function test_tag_chips_on_tasks_and_clicking_the_filter() {
+            const bar = findChild(card, "tagBar");
+            const list = findChild(card, "taskList");
+            tryVerify(() => !!bar.itemAtIndex(3) && !!list.itemAtIndex(2));
+            const chips = findChild(list.itemAtIndex(2), "taskTags");
+            compare(chips.count, 2);
+            compare(chips.itemAt(0).label, "Errands");
+            compare(chips.itemAt(1).label, "Work");
+            compare(bar.currentItem.label, "All");
+            mouseClick(bar.itemAtIndex(3));
+            compare(card.activeTag, "Work");
+            verify(bar.itemAtIndex(3).active);
+            verify(field.activeFocus);
+            keyClick(Qt.Key_B);
+            compare(card.selectedUid, uidOf("beta"));
+            mouseClick(bar.itemAtIndex(0));
+            compare(card.activeTag, "");
+            compare(field.text, "b");
+        }
+
+        function test_removing_the_last_task_with_a_tag_resets_the_filter() {
+            keyClick(Qt.Key_L, Qt.AltModifier);
+            compare(card.activeTag, "Errands");
+            ctrl(Qt.Key_K);
+            ctrl(Qt.Key_Delete);
+            compare(card.activeTag, "");
+            compare(card.rows.length, 2);
+            ctrl(Qt.Key_Z);
+            keyClick(Qt.Key_L, Qt.AltModifier);
+            compare(card.activeTag, "Errands");
+            verify(shown("alpha"));
+        }
+
+        function test_no_tags_hides_the_bar_and_cycling_does_nothing() {
+            svc.tasks = svc.tasks.map(t => Object.assign({}, t, { tags: [] }));
+            verify(!findChild(card, "tagBar").visible);
+            field.text = "ga";
+            keyClick(Qt.Key_H, Qt.AltModifier);
+            keyClick(Qt.Key_L, Qt.AltModifier);
+            compare(card.activeTag, "");
+            compare(card.selectedUid, uidOf("gamma"));
+            compare(field.text, "ga");
+        }
+
+        function test_tag_and_draft_survive_editing_a_match() {
+            keyClick(Qt.Key_H, Qt.AltModifier);
+            field.text = "be";
+            ctrl(Qt.Key_E);
+            verify(card.editing);
+            ctrl(Qt.Key_U);
+            keyClick(Qt.Key_X);
+            keyClick(Qt.Key_L, Qt.AltModifier);
+            compare(field.text, "x");
+            compare(card.rows.length, 2, "only the tag applies while editing");
+            keyClick(Qt.Key_Escape);
+            compare(field.text, "be");
+            compare(card.activeTag, "Work");
+            compare(card.rows.length, 1);
+            compare(card.selectedUid, uidOf("beta"));
+        }
+
+        function test_renaming_a_match_selects_the_remaining_match() {
+            keyClick(Qt.Key_H, Qt.AltModifier);
+            field.text = "a";
+            compare(card.selectedUid, uidOf("beta"));
+            ctrl(Qt.Key_E);
+            ctrl(Qt.Key_U);
+            keyClick(Qt.Key_X);
+            keyClick(Qt.Key_Return);
+            compare(field.text, "a");
+            compare(card.activeTag, "Work");
+            compare(card.rows.length, 1);
+            compare(card.selectedUid, uidOf("alpha"));
+            compare(task("x").tags[0], "Work");
         }
 
         function test_escape_steps_back_then_closes() {
-            field.text = "/x";
+            field.text = "gam";
+            keyClick(Qt.Key_L, Qt.AltModifier);
             keyClick(Qt.Key_Escape);
-            compare(field.text, "");
+            compare(card.activeTag, "");
+            compare(card.selectedUid, uidOf("gamma"));
             compare(root.closes, 0);
-            ctrl(Qt.Key_K);
             keyClick(Qt.Key_Escape);
             compare(card.selectedUid, "");
             compare(root.closes, 0);
             keyClick(Qt.Key_Escape);
             compare(root.closes, 1);
+            compare(field.text, "gam", "Esc leaves the draft intact");
         }
 
         function test_arrows_walk_only_when_the_field_is_empty() {
@@ -233,10 +368,10 @@ Item {
             compare(card.selectedUid, uidOf("gamma"));
             keyClick(Qt.Key_Down);
             compare(card.selectedUid, "");
-            field.text = "a\nb";
+            field.text = "a\na";
             field.cursorPosition = 3;
             keyClick(Qt.Key_Up);
-            compare(card.selectedUid, "", "with text there, Up moves the cursor");
+            compare(card.selectedUid, uidOf("gamma"), "with text there, Up leaves the match selected");
         }
 
         function test_ctrl_r_syncs() {
@@ -244,18 +379,20 @@ Item {
             compare(svc.syncs, 1);
         }
 
-        function test_reopening_keeps_a_draft_but_not_a_search() {
-            field.text = "half typed";
+        function test_reopening_keeps_a_draft_but_resets_the_tag() {
+            field.text = "gam";
+            keyClick(Qt.Key_H, Qt.AltModifier);
             card.opened();
-            compare(field.text, "half typed");
-            field.text = "/search";
+            compare(field.text, "gam");
+            compare(card.activeTag, "");
+            compare(card.selectedUid, uidOf("gamma"));
+            field.text = "/path";
             card.opened();
-            compare(field.text, "");
+            compare(field.text, "/path");
         }
 
         function test_ctrl_e_edits_the_selected_task_and_enter_saves() {
-            field.text = "half typed";
-            ctrl(Qt.Key_K);
+            field.text = "a";
             ctrl(Qt.Key_K);
             const beta = uidOf("beta");
             ctrl(Qt.Key_E);
@@ -270,13 +407,12 @@ Item {
             compare(task("beta!") ? task("beta!").uid : "", beta, "renamed, the same task");
             compare(task("beta!").description, "n", "the lines after the first are its notes");
             verify(task("beta!").pending, "waiting to be sent");
-            compare(field.text, "half typed", "what was typed is back");
+            compare(field.text, "a", "what was typed is back");
             compare(card.selectedUid, beta, "still selected");
             compare(svc.tasks.length, 4, "nothing added");
         }
 
         function test_ctrl_e_with_nothing_selected_is_the_newest_and_esc_leaves_it() {
-            field.text = "draft";
             ctrl(Qt.Key_E);
             verify(card.editing);
             compare(field.text, "gamma\ng notes", "title and notes");
@@ -284,7 +420,7 @@ Item {
             keyClick(Qt.Key_X);
             keyClick(Qt.Key_Escape);
             verify(!card.editing);
-            compare(field.text, "draft");
+            compare(field.text, "");
             verify(task("gamma"), "left as it was");
             compare(svc.status.waiting, 0);
             compare(root.closes, 0, "Esc left the edit, not the window");
@@ -316,23 +452,23 @@ Item {
         }
 
         function test_reopening_leaves_an_edit() {
-            field.text = "draft";
+            field.text = "gam";
             ctrl(Qt.Key_E);
+            verify(card.editing);
             keyClick(Qt.Key_X);
             card.opened();
             verify(!card.editing);
-            compare(field.text, "draft");
+            compare(field.text, "gam");
             verify(task("gamma"));
         }
 
         function test_deleting_the_task_being_edited_ends_the_edit() {
-            field.text = "draft";
-            ctrl(Qt.Key_K);
+            field.text = "a";
             ctrl(Qt.Key_E);
             keyClick(Qt.Key_Delete, Qt.ControlModifier);
             verify(!card.editing);
             verify(!task("gamma"), "deleted");
-            compare(field.text, "draft");
+            compare(field.text, "a");
             compare(card.selectedUid, uidOf("beta"), "on the row that took its place");
         }
 

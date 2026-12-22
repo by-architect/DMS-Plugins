@@ -43,8 +43,10 @@ Item {
         keepDoneHours = 24;
         const now = Date.now();
         const items = {};
-        const put = (uid, text, minutesAgo, doneMsAgo) => {
+        const put = (uid, text, minutesAgo, tags, doneMsAgo) => {
             let ics = ICal.newTodo(uid, text, now - minutesAgo * 60000);
+            if (tags)
+                ics = ics.replace("END:VTODO", "CATEGORIES:" + tags + "\r\nEND:VTODO");
             if (doneMsAgo)
                 ics = ICal.withCompleted(ics, true, now - doneMsAgo);
             items["https://example.invalid/main/" + uid + ".ics"] = {
@@ -52,10 +54,10 @@ Item {
                 ics: ics
             };
         };
-        put("a", "alpha", 30);
-        put("b", "beta", 20);
-        put("g", "gamma\ng notes", 10);
-        put("x", "ancient", 60 * 24 * 40, 30 * 86400000);
+        put("a", "alpha", 30, "Errands,Work");
+        put("b", "beta", 20, "Work");
+        put("g", "gamma\ng notes", 10, "Home");
+        put("x", "ancient", 60 * 24 * 40, "", 30 * 86400000);
         engine = Sync.createEngine({
             request: (req, done) => done({
                     status: 0,

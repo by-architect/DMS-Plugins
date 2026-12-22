@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Common
@@ -10,11 +12,9 @@ import "sync.js" as Sync
 //
 // The field keeps the keyboard the whole time, so typing always types; the
 // selected task is only a highlight that Ctrl+J/K walk up and down, and
-// what Ctrl+Enter, Ctrl+Delete, Ctrl+E and Ctrl+Shift+C act on. Text starting
-// with "/" searches instead of being a task, and Enter then goes back to the
-// whole list with what was found still selected, the way Enter ends a search
-// in vim. Ctrl+E puts a task's text in the field to be changed -- what was
-// typed there waits until the edit is over -- and Enter saves it.
+// what Ctrl+Enter, Ctrl+Delete, Ctrl+E and Ctrl+Shift+C act on. The draft
+// filters the list as you type. Enter saves it even when there are matches.
+// Ctrl+E puts a task's text in the field and sets the draft aside for the edit.
 //
 // An Item of its own, apart from the layer-shell window around it, so the
 // tests can drive it under qmltestrunner.
@@ -47,11 +47,20 @@ Rectangle {
     // A word on what was just done -- "Copied …" -- for a moment.
     property string noteText: ""
 
-    // A task's text is never a search, even one starting with "/".
-    readonly property bool searching: !editing && field.text.charAt(0) === "/"
-    readonly property string query: searching ? field.text.slice(1) : ""
+    readonly property string query: editing ? "" : field.text.trim()
+    readonly property bool searching: query !== ""
+    readonly property var tagFilters: View.tagFilters(service ? service.tasks : [])
+    property string activeTag: ""
+
+    // A sync or deletion can remove the last task with this tag.
+    onTagFiltersChanged: {
+        if (tagFilters.indexOf(activeTag) < 0)
+            activeTag = "";
+    }
+
     readonly property var rows: View.rows(service ? service.tasks : [], {
-        query: searching ? query : null,
+        query: query,
+        tag: activeTag,
         nowMs: nowMs,
         keepDoneHours: service ? service.keepDoneHours : 24,
         keep: keep
@@ -72,19 +81,16 @@ Rectangle {
         error: false
     }
 
-    // Every time the window opens: a fresh sitting, the keyboard in the
-    // field, the newest tasks in view. A half-typed task is a draft and
-    // stays; a search does not.
+    // Reopen with the draft intact and all tags in view.
     function opened() {
         // An edit is not a draft: closing leaves the task as it was.
         if (editing)
             leaveEdit();
         nowMs = Date.now();
         keep = ({});
-        selectedUid = "";
+        activeTag = "";
+        selectedUid = query && rows.length ? rows[0].uid : "";
         undoText = "";
-        if (searching)
-            field.text = "";
         field.forceActiveFocus();
         field.cursorPosition = field.length;
         Qt.callLater(positionSelection);
@@ -123,21 +129,12 @@ Rectangle {
     }
 
     function submit() {
-        if (searching) {
-            const uid = selectedUid;
-            if (uid)
-                keep = Object.assign({}, keep, {
-                    [uid]: true
-                });
-            field.text = "";
-            selectedUid = uid;
-            Qt.callLater(positionSelection);
-            return;
-        }
         if (!service || field.text.trim() === "")
             return;
         if (!service.add(field.text))
             return;
+        // A filter doesn't assign a tag. Show the new task after saving.
+        activeTag = "";
         field.text = "";
         selectedUid = "";
         Qt.callLater(positionSelection);
@@ -164,8 +161,7 @@ Rectangle {
     // The selection moves to the row that takes the deleted one's place --
     // the one above it, or below when it was the top one.
     function remove(uid) {
-        // Out of its edit first: what comes back into the field may be a
-        // search, and change the rows.
+        // Restoring the draft can change which rows are visible.
         if (uid === editUid)
             leaveEdit();
         const i = rows.findIndex(x => x.uid === uid);
@@ -211,7 +207,7 @@ Rectangle {
         keep = Object.assign({}, keep, {
             [r.uid]: true
         });
-        // Before the text goes in, so it is not read as a search.
+        // Stop filtering by the draft before putting in the task's text.
         editUid = r.uid;
         selectedUid = r.uid;
         _editTitle = r.summary || "(untitled)";
@@ -230,8 +226,7 @@ Rectangle {
         leaveEdit();
     }
 
-    // Out of an edit, saved or not: the field gets back what was in it, and
-    // the task stays selected.
+    // Restore the draft. Keep the edited task selected if it still matches.
     function leaveEdit() {
         const uid = editUid;
         field.text = _draftAside;
@@ -240,7 +235,8 @@ Rectangle {
         _draftAside = "";
         _editOriginal = "";
         _editTitle = "";
-        selectedUid = uid;
+        if (rows.some(r => r.uid === uid))
+            selectedUid = uid;
         Qt.callLater(positionSelection);
     }
 
@@ -257,10 +253,8 @@ Rectangle {
     function stepBack() {
         if (editing) {
             leaveEdit();
-        } else if (searching) {
-            field.text = "";
-            selectedUid = "";
-            positionSelection();
+        } else if (activeTag) {
+            activeTag = "";
         } else if (selectedUid !== "") {
             selectedUid = "";
             positionSelection();
@@ -269,9 +263,22 @@ Rectangle {
         }
     }
 
+    function tagShortcut(event) {
+        return event.modifiers === Qt.AltModifier && (event.key === Qt.Key_H || event.key === Qt.Key_L);
+    }
+
     function handleKey(event) {
         const ctrl = (event.modifiers & Qt.ControlModifier) !== 0;
         const shift = (event.modifiers & Qt.ShiftModifier) !== 0;
+        if (tagShortcut(event)) {
+            if (!editing) {
+                const delta = event.key === Qt.Key_H ? -1 : 1;
+                const count = tagFilters.length;
+                activeTag = tagFilters[(tagFilters.indexOf(activeTag) + delta + count) % count];
+            }
+            event.accepted = true;
+            return;
+        }
         if (event.modifiers & (Qt.AltModifier | Qt.MetaModifier))
             return;
         if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
@@ -338,36 +345,26 @@ Rectangle {
         }
     }
 
-    // Every edit of a search picks its best match at once, so Ctrl+Enter or
-    // Ctrl+Delete act on it without walking there first. Worked out from the
-    // field's text itself rather than from `rows`: inside a change handler,
-    // `rows` may not have caught up with the edit yet -- pasting "/milk" into
-    // an empty field changes the search and its words in one go.
-    function searchEdited() {
-        const text = field.text;
-        if (editing || text.charAt(0) !== "/")
-            return;
-        const found = View.rows(service ? service.tasks : [], {
-            query: text.slice(1),
-            nowMs: nowMs,
-            keepDoneHours: service ? service.keepDoneHours : 24,
-            keep: keep
-        });
-        selectedUid = found.length > 0 ? found[0].uid : "";
-        Qt.callLater(positionSelection);
-    }
-
     // The list's model is the row count, so a task changing in place --
     // marked done, synced -- keeps the scroll where it was; only a row
     // coming or going rebuilds it, and then the selection is found again.
     property int _rowCount: 0
+    property string _lastQuery: ""
+    property string _lastTag: ""
 
     onRowsChanged: {
         // The task being edited went -- deleted here, or on the server --
         // and the edit with it.
         if (editing && service && !service.tasks.some(t => t.uid === editUid))
             leaveEdit();
-        if (rows.length === _rowCount)
+        // Pick from the new rows, even when two filters have the same number
+        // of matches. A timer or sync should leave a manual selection alone.
+        const filtered = query !== _lastQuery || activeTag !== _lastTag;
+        _lastQuery = query;
+        _lastTag = activeTag;
+        if (filtered && !editing)
+            selectedUid = query && rows.length ? rows[0].uid : "";
+        if (!filtered && rows.length === _rowCount)
             return;
         _rowCount = rows.length;
         Qt.callLater(positionSelection);
@@ -498,6 +495,45 @@ Rectangle {
             }
         }
 
+        // All tags stay available while typing, even with no matches.
+        ListView {
+            id: tagBar
+
+            objectName: "tagBar"
+            Layout.fillWidth: true
+            Layout.preferredHeight: Theme.fontSizeSmall + Theme.spacingM
+            visible: count > 1
+            enabled: !card.editing
+            orientation: ListView.Horizontal
+            spacing: Theme.spacingXS
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            keyNavigationEnabled: false
+            highlightMoveDuration: 0
+            model: card.tagFilters
+            currentIndex: card.tagFilters.indexOf(card.activeTag)
+
+            delegate: TagChip {
+                id: filterChip
+
+                required property string modelData
+
+                width: Math.min(implicitWidth, tagBar.width)
+                height: tagBar.height
+                label: modelData || "All"
+                active: modelData === card.activeTag
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        card.activeTag = filterChip.modelData;
+                        field.forceActiveFocus();
+                    }
+                }
+            }
+        }
+
         // --------------------------------------------------------- tasks
         Item {
             Layout.fillWidth: true
@@ -543,7 +579,7 @@ Rectangle {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 visible: card.rows.length === 0
-                text: card.searching ? (card.query.trim() ? "Nothing matches “" + card.query.trim() + "”" : "Type to search every task, done ones too") : "Nothing to do. Type a task below and press Enter."
+                text: card.searching ? "No matches. Press Enter to save a new task." : card.activeTag ? "No visible tasks with this tag." : "Nothing to do. Type a task below and press Enter."
                 color: Theme.surfaceVariantText
                 font.pixelSize: Theme.fontSizeMedium
             }
@@ -565,7 +601,7 @@ Rectangle {
             DankIcon {
                 id: fieldIcon
 
-                name: card.editing ? "edit" : card.searching ? "search" : "add"
+                name: card.editing ? "edit" : "add"
                 size: 20
                 color: card.editing || card.searching ? Theme.primary : Theme.surfaceVariantText
                 anchors.left: parent.left
@@ -581,7 +617,7 @@ Rectangle {
                 anchors.rightMargin: Theme.spacingM
                 anchors.top: parent.top
                 anchors.topMargin: Theme.spacingM + (inputBox.lineHeight - implicitHeight) / 2
-                visible: card.searching
+                visible: card.searching || card.activeTag !== ""
                 width: visible ? implicitWidth : 0
                 text: card.rows.length + (card.rows.length === 1 ? " match" : " matches")
                 font.pixelSize: Theme.fontSizeSmall
@@ -629,12 +665,11 @@ Rectangle {
                     selectByMouse: true
                     focus: true
                     onCursorRectangleChanged: fieldFlick.follow(cursorRectangle)
-                    onTextChanged: card.searchEdited()
                     // Ctrl+W and Ctrl+U before anything else, and claimed
                     // before any shortcut of the window's is asked.
                     Keys.forwardTo: [editKeys]
                     Keys.onShortcutOverride: event => {
-                        if (editKeys.claims(event))
+                        if (editKeys.claims(event) || card.tagShortcut(event))
                             event.accepted = true;
                     }
                     Keys.onPressed: event => card.handleKey(event)
@@ -646,7 +681,7 @@ Rectangle {
                 anchors.right: fieldFlick.right
                 anchors.top: fieldFlick.top
                 visible: field.text === "" && !field.preeditText
-                text: card.editing ? "The task's title, and its notes on the lines after — Esc leaves it as it was" : "A new task — Enter saves it, / searches"
+                text: card.editing ? "The task's title, and its notes on the lines after — Esc leaves it as it was" : "Type to search · Enter saves a new task"
                 font.pixelSize: Theme.fontSizeMedium
                 color: Theme.surfaceVariantText
                 elide: Text.ElideRight
@@ -656,7 +691,7 @@ Rectangle {
         StyledText {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
-            text: card.editing ? "Enter save the change · Shift+Enter new line · Ctrl+W/U delete a word / all · Esc leave it as it was" : "Enter save · Shift+Enter new line · Ctrl+J/K move · Ctrl+Enter done · Ctrl+E edit · Ctrl+Shift+C copy · Ctrl+Del delete · / search · Ctrl+R sync · Esc close"
+            text: card.editing ? "Enter save the change · Shift+Enter new line · Ctrl+W/U delete a word / all · Esc leave it as it was" : "Enter save · Shift+Enter new line · Ctrl+J/K move" + (tagBar.visible ? " · Alt+H/L tags" : "") + " · Ctrl+Enter done · Ctrl+E edit · Ctrl+Shift+C copy · Ctrl+Del delete · Ctrl+R sync · Esc close"
             font.pixelSize: Theme.fontSizeSmall - 1
             color: Theme.surfaceVariantText
             opacity: 0.8

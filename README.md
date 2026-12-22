@@ -543,16 +543,18 @@ rescans each time the panel opens.
 Jot a task down without waiting for anything: a keybind opens a card with a
 field at the bottom and your tasks as lines above it, newest nearest to the
 field. They are a Nextcloud Tasks list — `main` unless you pick another.
+Typing searches titles and notes as you write. Nextcloud tags appear as
+chips under each task. Click a chip above the list to filter by that tag.
 
 | | |
 |---|---|
 | `Enter` / `Shift+Enter` | save the task / a new line (the first line is its title, the rest its notes) |
 | `Ctrl+K` / `Ctrl+J` | move up / down through the tasks |
+| `Alt+H` / `Alt+L` | cycle backward / forward through the tags and **All** |
 | `Ctrl+Enter` | done, or not done again |
 | `Ctrl+E` | edit it — its text goes into the field; `Enter` saves, `Esc` leaves it as it was |
 | `Ctrl+Shift+C` | copy it: the title, and the notes on the lines after |
 | `Ctrl+Delete` | delete it (`Ctrl+Z` brings it back for 8 seconds) |
-| `/` | search every task, done ones too; `Enter` lands on what was found |
 
 Nothing waits on the network. Opening shows the list as it was last read; the
 list is read again in the background every few minutes, never because the

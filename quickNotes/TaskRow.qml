@@ -1,10 +1,12 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import qs.Common
 import qs.Widgets
 import "view.js" as View
 
 // One task: its circle, its title (struck through once done) with its notes
-// under it, and on the right whether it is still on its way to the server,
+// and tags under it, and on the right whether it is still on its way to the server,
 // how old it is, and a delete button that shows on hover.
 Rectangle {
     id: row
@@ -90,6 +92,27 @@ Rectangle {
             elide: Text.ElideRight
             font.pixelSize: Theme.fontSizeSmall
             color: Theme.surfaceVariantText
+        }
+
+        Flow {
+            id: tags
+
+            width: parent.width
+            visible: tagChips.count > 0
+            spacing: Theme.spacingXS
+
+            Repeater {
+                id: tagChips
+
+                objectName: "taskTags"
+                model: row.task ? row.task.tags || [] : []
+                delegate: TagChip {
+                    required property string modelData
+
+                    label: modelData
+                    width: Math.min(implicitWidth, tags.width)
+                }
+            }
         }
 
         StyledText {

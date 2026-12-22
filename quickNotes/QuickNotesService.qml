@@ -46,7 +46,7 @@ Item {
     readonly property bool configured: server !== "" && user !== "" && password !== ""
 
     // --------------------------------------------------------------- model
-    // [{ uid, summary, description, completed, completedAt, created,
+    // [{ uid, summary, description, tags, completed, completedAt, created,
     // modified, parent, href, pending, failed }] -- see sync.js.
     property var tasks: []
     property var status: ({

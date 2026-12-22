@@ -120,9 +120,22 @@ test("ical: reads a Nextcloud Tasks to-do", () => {
     assert.strictEqual(t.uid, "7c6a9f22-1d1b-4c21-9c11-2f3d1c0d9e01");
     assert.strictEqual(t.summary, "Çarşamba günü kargoyu teslim al, sonra İstanbul'daki ofise uğra ve faturayı imzala");
     assert.strictEqual(t.description, "Kapı kodu: 4411\nZil çalışmıyor; telefon et");
+    assert.deepStrictEqual(plain(t.tags), ["Errands", "Work"]);
     assert.strictEqual(t.completed, false);
     assert.strictEqual(t.created, Date.UTC(2026, 10, 10, 8, 15, 0));
     assert.strictEqual(t.parent, "0f1e2d3c-aaaa-bbbb-cccc-000000000001");
+});
+
+test("ical: tags can span lines, repeat and contain escaped separators", () => {
+    const ics = NC_TODO.replace("CATEGORIES:Errands,Work", [
+        "CATEGORIES;LANGUAGE=en:Plans\\, summer, Work, ,",
+        "CATEGORIES:Work,Backslash\\\\,Long",
+        "  name,Tea\\; coffee"
+    ].join("\r\n"));
+    const tags = ["Plans, summer", "Work", "Backslash\\", "Long name", "Tea; coffee"];
+    assert.deepStrictEqual(plain(ICal.readTask(ics).tags), tags);
+    assert.deepStrictEqual(plain(ICal.readTask(ICal.withText(ics, "Edited", "", 1000)).tags), tags);
+    assert.deepStrictEqual(plain(ICal.readTask(ICal.newTodo("a", "plain", 1000)).tags), []);
 });
 
 test("ical: marking done changes three properties and the stamps, nothing else", () => {
@@ -336,6 +349,22 @@ test("view: search folds case, accents and the Turkish i", () => {
     assert.ok(View.matches(t, "kadikoy subesi"));
     assert.ok(!View.matches(t, "ankara"));
     assert.ok(View.matches(t, "   "));
+});
+
+test("view: tags and the draft filter together without changing the tag cycle", () => {
+    const tasks = [
+        T("a", "milk", 1, { tags: ["Work", "Errands"] }),
+        T("b", "milk", 2, { tags: ["Workshop"] }),
+        T("c", "milk", 3),
+        T("d", "tea", 4, { tags: ["Work"], completed: true })
+    ];
+    const shown = (tag, query) => plain(View.rows(tasks, { tag, query, keepDoneHours: 0 }).map(t => t.uid));
+    assert.deepStrictEqual(plain(View.tagFilters(tasks)), ["", "Errands", "Work", "Workshop"]);
+    assert.deepStrictEqual(plain(View.tagFilters([])), [""]);
+    assert.deepStrictEqual(shown("Work", "   "), ["a"]);
+    assert.deepStrictEqual(shown("Work", "TEA"), ["d"]);
+    assert.deepStrictEqual(shown("Errands", "tea"), []);
+    assert.deepStrictEqual(shown("", "milk"), ["c", "b", "a"]);
 });
 
 test("view: done tasks stay for a while, or always, or not at all", () => {
@@ -1118,11 +1147,13 @@ test("card: the keys, pressed for real under qmltestrunner", () => {
 // way scripts/test-plugin-all.sh finds it -- or "" when there is none.
 function qtDeclarative() {
     const out = spawnSync("sh", ["-c", [
-        'QS="$(readlink -f "$(command -v quickshell 2>/dev/null)" 2>/dev/null)" || exit 0',
+        'QS="$(readlink -f "$(command -v quickshell 2>/dev/null)" 2>/dev/null)" || true',
         'for b in "$(dirname "$QS")/.quickshell-wrapped" "$QS"; do',
         '  [ -f "$b" ] || continue',
-        '  ldd "$b" 2>/dev/null | sed -n "s|.*=> \\(/nix/store/[^/]*qtdeclarative[^/]*\\)/lib/libQt6Quick\\.so.*|\\1|p" | head -1',
-        'done'
+        '  qt="$(ldd "$b" 2>/dev/null | sed -n "s|.*=> \\(/nix/store/[^/]*qtdeclarative[^/]*\\)/lib/libQt6Quick\\.so.*|\\1|p" | head -1)"',
+        '  if [ -n "$qt" ]; then echo "$qt"; exit 0; fi',
+        'done',
+        'find /nix/store -maxdepth 1 -type d -name "*-qtdeclarative-6.*" ! -name "*.drv" 2>/dev/null | sort -V | tail -1'
     ].join("\n")], {
         encoding: "utf8"
     });

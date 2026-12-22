@@ -198,7 +198,21 @@ function findTodo(cal) {
 
 // ---------------------------------------------------------------------- tasks
 
-// Calendar object text -> { uid, summary, description, completed,
+// A task can have several CATEGORIES lines. Split each one before unescaping
+// it so a comma in a tag (\,) stays part of the name.
+function _tags(todo) {
+    const tags = [];
+    for (const p of props(todo, "CATEGORIES")) {
+        for (const raw of p.value.match(/(?:\\.|[^,\\])+/g) || []) {
+            const tag = unescapeText(raw).trim();
+            if (tag && tags.indexOf(tag) < 0)
+                tags.push(tag);
+        }
+    }
+    return tags;
+}
+
+// Calendar object text -> { uid, summary, description, tags, completed,
 // completedAt, created, modified, parent }, or null when it holds no to-do.
 //
 // Done means a COMPLETED date or STATUS:COMPLETED -- Nextcloud Tasks looks at
@@ -219,6 +233,7 @@ function readTask(text) {
         uid: value("UID").trim(),
         summary: unescapeText(value("SUMMARY")),
         description: unescapeText(value("DESCRIPTION")),
+        tags: _tags(todo),
         completed: completedAt > 0 || status === "COMPLETED" || status === "CANCELLED",
         completedAt: completedAt,
         created: parseDate(value("CREATED")) || parseDate(value("DTSTAMP")),
