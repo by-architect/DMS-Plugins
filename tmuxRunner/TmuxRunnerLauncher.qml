@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs.Common
 import qs.Services
+import "ssh.js" as Ssh
 
 // Launcher provider backed by `tmux list-sessions`. Unlike a search query, the
 // session list doesn't depend on what's typed - it's the same command every
@@ -12,17 +13,8 @@ import qs.Services
 // Also folds in hosts from the sshManager plugin, if installed. Each host is
 // probed in the background (non-interactively, one at a time, throttled
 // harder than the local list since it's a real network round trip) for tmux
-// sessions already running on it -- see _maybeRefreshRemote below. That
-// split matters for how selecting a host behaves:
-//  - A session the probe found already running on the host is attached to
-//    directly (plain `ssh -t host "tmux attach -t <session>"`), with no
-//    local tmux wrapper - that session already has its own detach/reattach
-//    on the remote end, so wrapping it locally too would just be tmux nested
-//    inside tmux for no benefit. See _connectSshRemoteSession.
-//  - A host with no live session yet gets one started via a *local* tmux
-//    wrapper running `ssh` as its command instead of a shell, so the
-//    connection itself gets tmux's detach/reattach for free (the remote end
-//    has nothing to provide that yet). See _connectSsh.
+// sessions already running on it. Both new and existing sessions run on
+// that host so disconnecting the SSH client leaves the session there.
 Item {
     id: root
 
@@ -63,6 +55,7 @@ Item {
     property bool _remoteProbeInFlight: false
     property bool _remoteProbeTimedOut: false
     property double _lastRemoteProbeCycleAt: 0
+    property string _refreshRemoteHostId: ""
     readonly property int _minRemoteProbeIntervalMs: 20000
 
     // Known -e-style flags for common terminals. Covers the ones that need
@@ -173,10 +166,7 @@ Item {
                 items.push(_sessionItem(ranked[i], ranked.length - i + 8000));
         }
 
-        // SSH hosts whose session is already running locally are just that
-        // tmux session above -- attaching to it needs no special-casing, so
-        // they are skipped here to avoid listing the same destination twice.
-        const liveSessionNames = new Set(_sessions.map(s => s.name));
+        // A local session named ssh-<host> is independent of the remote host.
         const hostTextMatches = h => (h.name || "").toLowerCase().includes(lower) || (h.host || "").toLowerCase().includes(lower) || (h.username || "").toLowerCase().includes(lower);
         const sshMatches = q.length === 0 ? sshHosts : sshHosts.filter(h => {
             if (hostTextMatches(h))
@@ -195,9 +185,7 @@ Item {
                 items.push(_sshRemoteItem(h, visibleRemote[j]));
             }
 
-            const sessionName = _sshSessionName(h);
-            if (!liveSessionNames.has(sessionName))
-                items.push(_sshItem(h, sessionName, remoteSessions.length > 0 ? "new" : undefined));
+            items.push(_sshItem(h));
         }
 
         if (q.length > 0) {
@@ -230,12 +218,11 @@ Item {
             return;
         }
         if (item.action === "ssh-connect" && item.sshEntry) {
-            _connectSsh(item.sshEntry, item.sshSessionName);
+            _connectSsh(item.sshEntry);
             return;
         }
-        if (item.action === "ssh-attach-remote" && item.sshEntry) {
-            _connectSshRemoteSession(item.sshEntry, item.remoteSessionName);
-        }
+        if (item.action === "ssh-attach-remote" && item.sshEntry && item.remoteSessionName)
+            _connectSsh(item.sshEntry, item.remoteSessionName);
     }
 
     function getContextMenuActions(item) {
@@ -403,18 +390,22 @@ Item {
     // getPassword() is what hands it over, and it's passed to `sshpass -e`
     // through the process environment rather than argv, exactly as
     // sshManager's README asks consumers to. Either way, anything short of
-    // success (offline host, bad key, no stored password, sshpass missing)
-    // just leaves that host without remote sessions listed -- it silently
-    // falls back to the plain "connect" entry rather than surfacing an error
-    // per host.
+    // success leaves "New session on <host>" available for interactive SSH.
     function _maybeRefreshRemote() {
         if (_remoteProbeInFlight || _remoteProbeQueue.length > 0)
             return;
         if (sshHosts.length === 0)
             return;
         const now = Date.now();
-        if (_lastRemoteProbeCycleAt !== 0 && (now - _lastRemoteProbeCycleAt) < _minRemoteProbeIntervalMs)
+        const createdOn = _refreshRemoteHostId;
+        _refreshRemoteHostId = "";
+        if (_lastRemoteProbeCycleAt !== 0 && (now - _lastRemoteProbeCycleAt) < _minRemoteProbeIntervalMs) {
+            if (createdOn) {
+                _remoteProbeQueue = [createdOn];
+                _advanceRemoteProbeQueue();
+            }
             return;
+        }
         _lastRemoteProbeCycleAt = now;
         _startRemoteProbeCycle();
     }
@@ -475,18 +466,15 @@ Item {
         const remoteCmd = "tmux list-sessions -F '#{session_name}|#{session_windows}|#{session_attached}' 2>/dev/null";
 
         if (h.authMethod === "password") {
-            const argv = _sshArgsWithOptions(h, connOpts.concat(["-o", "NumberOfPasswordPrompts=1"]));
-            // sshpass may not be installed -- checked here rather than
-            // required up front, since remote session discovery is a bonus
-            // on top of the plain connect entry, not something to gate the
-            // whole plugin on.
+            const argv = Ssh.args(h, connOpts.concat(["-o", "NumberOfPasswordPrompts=1"]), Paths.expandTilde);
+            // Only background discovery for password hosts needs sshpass.
             remoteProbeProcess.environment = {
                 "SSHPASS": password
             };
             remoteProbeProcess.command = ["sh", "-c", 'command -v sshpass >/dev/null 2>&1 && exec sshpass -e "$@" || exit 90', "sh"].concat(argv, [remoteCmd]);
         } else {
             remoteProbeProcess.environment = {};
-            const argv = _sshArgsWithOptions(h, connOpts.concat(["-o", "BatchMode=yes"]));
+            const argv = Ssh.args(h, connOpts.concat(["-o", "BatchMode=yes"]), Paths.expandTilde);
             remoteProbeProcess.command = argv.concat([remoteCmd]);
         }
 
@@ -706,32 +694,22 @@ Item {
         };
     }
 
-    // variant "new" is used when this host already has live remote sessions
-    // listed above it, so the entry reads as "start another one" rather than
-    // the only way to reach that host.
-    function _sshItem(h, sessionName, variant) {
+    function _sshItem(h) {
         const dest = h.username ? (h.username + "@" + h.host) : h.host;
         const portSuffix = h.port && h.port !== "22" ? ":" + h.port : "";
-        const isNew = variant === "new";
         return {
-            id: "tmux:ssh:" + h.id + (isNew ? ":new" : ""),
-            name: isNew ? "New session on " + (h.name || dest) : (h.name || dest),
+            id: "tmux:ssh:" + h.id,
+            name: "New session on " + (h.name || dest),
             icon: "material:vpn_key",
-            comment: isNew ? "Starts another tmux session on " + dest + portSuffix : dest + portSuffix + " · SSH host, opens in a new tmux session",
+            comment: dest + portSuffix + " · Start tmux on the remote host",
             action: "ssh-connect",
             categories: ["SSH Hosts"],
-            _preScored: isNew ? 6900 : 7000,
-            sshEntry: h,
-            sshSessionName: sessionName
+            _preScored: 7000,
+            sshEntry: h
         };
     }
 
-    // A tmux session that's already running on the remote host itself,
-    // found by the background probe below. Selecting it connects straight
-    // in and attaches to that session on the remote end - no local tmux
-    // wrapper, since the remote session already has its own detach/reattach
-    // (that's what a persistent session on the host means); adding a local
-    // one too would just be tmux nested inside tmux for no benefit.
+    // An existing session found by the background SSH probe.
     function _sshRemoteItem(h, remoteSession) {
         const dest = h.username ? (h.username + "@" + h.host) : h.host;
         const windowLabel = remoteSession.windows === "1" ? " window" : " windows";
@@ -753,10 +731,10 @@ Item {
             id: "tmux:create:" + name,
             name: "Create \"" + name + "\"",
             icon: "material:add",
-            comment: "Start a new tmux session named \"" + name + "\"",
+            comment: "Start a local tmux session named \"" + name + "\"",
             action: "create",
             categories: ["Tmux Sessions"],
-            _preScored: 8000,
+            _preScored: 6000,
             sessionName: name
         };
     }
@@ -785,53 +763,17 @@ Item {
         _toast("Creating session", name);
     }
 
-    // Deterministic from the host so re-selecting the same host later resolves
-    // to the same session instead of piling up "ssh-prod", "ssh-prod-2", ...
-    function _sshSessionName(h) {
-        const base = (h.name || h.host || "ssh").toString();
-        return "ssh-" + base.replace(/[^a-zA-Z0-9_-]/g, "-");
-    }
-
-    function _sshArgsWithOptions(h, extraOpts) {
-        const argv = ["ssh"].concat(extraOpts || []);
-        if (h.port && h.port !== "22")
-            argv.push("-p", h.port);
-        if (h.authMethod === "key" && h.identityFile)
-            argv.push("-i", Paths.expandTilde(h.identityFile));
-        argv.push(h.username ? (h.username + "@" + h.host) : h.host);
-        return argv;
-    }
-
-    function _sshArgs(h) {
-        return _sshArgsWithOptions(h, []);
-    }
-
-    // Single-quotes a string for a POSIX shell, e.g. for a remote session
-    // name that lands inside a command line ssh hands to the far end.
-    function _shQuote(s) {
-        return "'" + String(s).replace(/'/g, "'\\''") + "'";
-    }
-
     function _connectSsh(h, sessionName) {
-        const name = sessionName || _sshSessionName(h);
-        Quickshell.execDetached(_terminalPrefix().concat([tmuxBin, "new-session", "-s", name]).concat(_sshArgs(h)));
-        _toast("Connecting via tmux", h.name || h.host);
-        _refresh();
-    }
-
-    // Unlike _connectSsh, this opens the host's existing tmux session
-    // directly - no local tmux wrapper. That session already has its own
-    // detach/reattach on the remote end (that's what a persistent session on
-    // the host means), so wrapping it in a second, local tmux would just be
-    // tmux nested inside tmux for no benefit - the local layer can't outlive
-    // the ssh connection the way the remote session already does on its own.
-    function _connectSshRemoteSession(h, remoteSessionName) {
-        const remoteCmd = "tmux attach -t " + _shQuote(remoteSessionName);
-        // -t has to precede the destination -- ssh treats everything after
-        // it as the remote command line, not more of its own options.
-        const argv = _sshArgsWithOptions(h, ["-t"]).concat([remoteCmd]);
+        const argv = Ssh.sessionArgs(h, sessionName, Paths.expandTilde);
         Quickshell.execDetached(_terminalPrefix().concat(argv));
-        _toast("Attaching", (h.name || h.host) + " / " + remoteSessionName);
+        const host = h.name || h.host;
+        if (sessionName) {
+            _toast("Attaching", host + " / " + sessionName);
+        } else {
+            _toast("Creating remote session", host);
+            // Check just this host early when the launcher next opens.
+            _refreshRemoteHostId = h.id;
+        }
     }
 
     function _terminalPrefix() {
