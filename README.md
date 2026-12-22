@@ -2,7 +2,7 @@
 
 Plugins for [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell).
 
-Twenty-seven plugins in seven shapes: **launcher** plugins that answer a trigger word
+Twenty-eight plugins in seven shapes: **launcher** plugins that answer a trigger word
 you type into the launcher, **panels** that open fullscreen over the shell on a
 keybind, **bar widgets** that live in the bar and open a popout under themselves,
 a **bar** of its own on the left edge, the **chat manager** that is the chat
@@ -31,6 +31,7 @@ it, and an **overlay** that replaces a piece of shell chrome.
 | [fileActions](fileActions/) | bar widget | the pill, and its popout | `fct`, or any writer of per-action status files |
 | [mountManager](mountManager/) | bar widget | the pill, and its popout | `lsblk`, `udisksctl` |
 | [processWidget](processWidget/) | bar widget | the pill, and its popout | `ps` |
+| [cliProxyUsage](cliProxyUsage/) | bar widget | the pill, and its popout | CLIProxyAPI v8, `bash`, `curl`, `jq` |
 | [hostStatus](hostStatus/) | bar widget | the pill, and its popout | sshManager, `ssh`; `sshpass` for password hosts |
 | [phoneStatus](phoneStatus/) | bar widget | the pill, and its popout | sshManager, `ssh`; Termux's sshd and root on the phone |
 | [speedTest](speedTest/) | bar widget | the pill, and its popout | `speedtest-cli`, Ookla's `speedtest` or `librespeed-cli` |
@@ -693,6 +694,15 @@ after re-checking that the PID still runs the listed command; quickshell itself
 is always refused.
 
 → [processWidget/README.md](processWidget/README.md)
+
+## cliProxyUsage
+
+The bar shows the percentage of the current Claude or Codex quota used.
+Click it to choose an account, see when its limits reset, compare usage with
+the time elapsed, and check recent requests and failures. The widget reads
+the quota observations CLIProxyAPI collects as it handles requests.
+
+→ [cliProxyUsage/README.md](cliProxyUsage/README.md)
 
 ## hostStatus
 

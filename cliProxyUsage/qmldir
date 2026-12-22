@@ -1,0 +1,6 @@
+singleton UsageService 1.0 UsageService.qml
+CliProxyUsageWidget 1.0 CliProxyUsageWidget.qml
+CliProxyUsageSettings 1.0 CliProxyUsageSettings.qml
+UsagePopout 1.0 UsagePopout.qml
+UsageRing 1.0 UsageRing.qml
+EditKeys 1.0 EditKeys.qml

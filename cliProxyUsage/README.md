@@ -1,0 +1,38 @@
+# CLIProxyAPI Usage
+
+A DankMaterialShell bar widget for Claude and Codex accounts on CLIProxyAPI v8.
+The ring shows the percentage used. An up arrow means usage is at least five
+percentage points ahead of the time elapsed in that window.
+
+## Setup
+
+1. Install the plugin [from a clone](../README.md#from-a-clone) and enable **CLIProxyAPI Usage** under **Settings → Plugins**.
+2. In the plugin settings, check the server address before adding the password. The default is MatrixProject's mjolnir at `http://100.70.50.1:8017`. Use HTTPS, localhost or a trusted private tunnel.
+3. Put the CLIProxyAPI web panel password alone on one line in `~/Projects/DMSPlugins/secrets/cliproxyapi-management.txt`. Restrict the file to your user with matching read and write permissions (`0600`). You can change the file path in settings.
+4. Add **CLIProxyAPI Usage** under **Settings → DankBar**.
+
+The server needs management access enabled for this machine. MatrixProject
+uses the `cliproxyapi-management` vault entry for this password. The key for
+model requests has different permissions. The widget needs Bash, curl and jq.
+
+## Reading the widget
+
+- Click the ring to see the account, reset countdowns and recent activity.
+- Each account tab shows five-hour usage when available. If that limit is missing or has expired, the tab and bar show weekly usage marked **7d**.
+- **Auto** follows the account with the highest five-hour usage. When no five-hour limit is active, it follows the highest weekly usage. Select a tab to keep a specific account on the bar. Accounts from the same provider show the end of their account index.
+- The tick on each ring marks the time elapsed. Turn off **Show usage pace** to hide the ticks and pace labels.
+- Hover over a bar to see successful and failed requests in that interval. Model rows show the last subscription quota seen on a request to each model. These percentages can share a limit.
+- Right-click the pill or use the refresh button to check immediately. Automatic checks run every two minutes by default and pause after an access denial. Refresh after correcting the password.
+
+## Where the numbers come from
+
+The widget reads `GET /v8/management/credentials` once per check, shared
+across monitors. The helper passes the password to curl over standard input
+and filters the response before sending it to the widget. It makes no model
+requests. The server's usage queue removes entries on read, so the widget
+leaves it untouched and shows request counts in place of token and cost history.
+
+**Checked** is the last successful server check. **Observed** is when the
+provider last reported the quota through the proxy. Quotas can lag activity
+outside the proxy. If no current limit is available, the bar shows a dash
+until the next observation. A failed check marks the last reading with an exclamation mark.

@@ -1,0 +1,15 @@
+{
+    "id": "cliProxyUsage",
+    "name": "CLIProxyAPI Usage",
+    "description": "Track Claude and Codex quotas, reset times and recent requests through CLIProxyAPI.",
+    "version": "1.0.0",
+    "author": "neo",
+    "type": "widget",
+    "capabilities": ["dankbar-widget", "monitoring"],
+    "icon": "monitoring",
+    "component": "./CliProxyUsageWidget.qml",
+    "settings": "./CliProxyUsageSettings.qml",
+    "dependencies": ["bash", "curl", "jq"],
+    "requires": ["bash", "curl", "jq"],
+    "permissions": ["settings_read", "settings_write", "process"]
+}
