@@ -1074,14 +1074,13 @@ FocusScope {
         }
     }
 
-    // Destination picker for a forward. An overlay rather than a separate
-    // window: it is a short-lived choice about the conversation already open.
+    // The picker focuses its search field when it opens. Giving the overlay
+    // itself focus here would take the keyboard back from that field.
     ChatForwardPicker {
         chatCore: root.chatCore
         anchors.fill: parent
         z: 10
         visible: root.forwardSource !== null
-        focus: visible
         source: root.forwardSource
 
         onCancelled: root.forwardSource = null
