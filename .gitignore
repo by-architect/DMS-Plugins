@@ -9,3 +9,9 @@ signalChat/src/signalchatbridge
 matrixChat/src/matrixchatbridge
 
 commit-changes.md
+
+# Plugins built on our own matrix tooling. They stay on this machine and are
+# not shared here.
+/fileActions/
+/matrixBar/
+/systemPanel/

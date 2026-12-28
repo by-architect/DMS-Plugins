@@ -2,12 +2,12 @@
 
 Plugins for [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell).
 
-Twenty-eight plugins in seven shapes: **launcher** plugins that answer a trigger word
+Twenty-six plugins in six shapes: **launcher** plugins that answer a trigger word
 you type into the launcher, **panels** that open fullscreen over the shell on a
 keybind, **bar widgets** that live in the bar and open a popout under themselves,
-a **bar** of its own on the left edge, the **chat manager** that is the chat
-system itself, **chat providers** that connect an outside messaging service to
-it, and an **overlay** that replaces a piece of shell chrome.
+the **chat manager** that is the chat system itself, **chat providers** that
+connect an outside messaging service to it, and an **overlay** that replaces a
+piece of shell chrome.
 
 | Plugin | Shape | How you reach it | Needs |
 |---|---|---|---|
@@ -22,20 +22,17 @@ it, and an **overlay** that replaces a piece of shell chrome.
 | [chatRunner](chatRunner/) | launcher | `c <name/number>` | chatManager and a chat provider |
 | [callRunner](callRunner/) | launcher | `call <name/number>` | sshManager, `ssh`; root on the phone; `adb` as a fallback |
 | [screenCatcher](screenCatcher/) | panel + bar widget | keybind / IPC | `grim`, `slurp`, `wf-recorder` |
-| [systemPanel](systemPanel/) | panel + bar widget | keybind / IPC | `matrix`, for the all-machines page |
 | [notificationPanel](notificationPanel/) | panel + bar widget | keybind / IPC | — |
 | [controlPanel](controlPanel/) | panel + bar widget | keybind / IPC | — |
 | [wallpaperSearch](wallpaperSearch/) | panel + bar widget | keybind / IPC | `curl` |
 | [quickNotes](quickNotes/) | panel | keybind / IPC | a Nextcloud (or any CalDAV) account |
 | [notificationLine](notificationLine/) | overlay | every notification | — |
-| [fileActions](fileActions/) | bar widget | the pill, and its popout | `fct`, or any writer of per-action status files |
 | [mountManager](mountManager/) | bar widget | the pill, and its popout | `lsblk`, `udisksctl` |
 | [processWidget](processWidget/) | bar widget | the pill, and its popout | `ps` |
 | [cliProxyUsage](cliProxyUsage/) | bar widget | the pill, and its popout | CLIProxyAPI v8, `bash`, `curl`, `jq` |
 | [hostStatus](hostStatus/) | bar widget | the pill, and its popout | sshManager, `ssh`; `sshpass` for password hosts |
 | [phoneStatus](phoneStatus/) | bar widget | the pill, and its popout | sshManager, `ssh`; Termux's sshd and root on the phone |
 | [speedTest](speedTest/) | bar widget | the pill, and its popout | `speedtest-cli`, Ookla's `speedtest` or `librespeed-cli` |
-| [matrixBar](matrixBar/) | bar | the left screen edge; keybind / IPC to hide it | `matrix`, `ssh`; root on a phone |
 | [chatManager](chatManager/) | chat window + daemon | keybind / IPC, notifications, chatRunner | Go, to build |
 | [whatsappChat](whatsappChat/) | chat provider | the chat window | chatManager; Go, to build |
 | [signalChat](signalChat/) | chat provider | the chat window | chatManager; Go, to build; `signal-cli` |
@@ -50,10 +47,10 @@ and **Ctrl+U** clears the whole field, as in a terminal; **Ctrl+Z** puts either
 back, and the clipboard is left alone. The launcher's own search box is the
 shell's, not a plugin's, and keeps the shell's keys.
 
-| | |
-|---|---|
-| [![System Panel](systemPanel/docs/panel.png)](systemPanel/) | [![Notification Panel](notificationPanel/docs/panel.png)](notificationPanel/) |
-| **[systemPanel](systemPanel/)** — who has touched this machine, and is it healthy | **[notificationPanel](notificationPanel/)** — every notification, filtered six ways at once |
+| |
+|---|
+| [![Notification Panel](notificationPanel/docs/panel.png)](notificationPanel/) |
+| **[notificationPanel](notificationPanel/)** — every notification, filtered six ways at once |
 
 ## Install
 
@@ -452,42 +449,6 @@ Requires `grim`, `slurp` and `wf-recorder`. `ffmpeg` is required for GIF only;
 
 → [screenCatcher/README.md](screenCatcher/README.md)
 
-## systemPanel
-
-A fullscreen panel answering "who has touched this machine, and is it
-healthy?" — and, on its second page, the same question for every machine.
-
-**This machine** is a 3×3 grid:
-
-| | | |
-|---|---|---|
-| Login history | System errors | Tailscale devices |
-| Boot health | File actions | Privilege escalation (sudo) |
-| System overview | Failed units | Listening ports |
-
-**All machines** reads `matrix log <kind> --json`, which fans out over ssh to
-every host matrix knows, into one tile per kind: system errors, logins, boots,
-NixOS builds, sync and backups, file operations, network devices and the log
-service. Each row names the machine it came from, the same thing happening
-again is one row with a count, and chips at the top narrow every tile to one
-machine. It is only read once the page is looked at, then every 2 minutes
-while it is open; a machine that does not answer is named, not left out
-silently.
-
-Everything runs as the logged-in user — no root, no helper daemon. Failed
-logins come from the journal rather than `lastb`, because `/var/log/btmp` is
-root-only; nothing is lost, since sshd records invalid users and failed auth
-there. A boot counts as **unclean** when its boot id never logged a
-`systemd-shutdown` message, and error context is fetched only for those.
-
-Inside the panel: **Esc**/**q** closes, **Ctrl+R**/**F5** refreshes the page
-on screen, **Tab** (or **1** and **2**) switches pages. The local collectors
-re-run every 30s while it's open, and the journal lookback is a setting
-(30 days by default). `dms ipc call systemPanel matrix` opens it on the
-all-machines page.
-
-→ [systemPanel/README.md](systemPanel/README.md)
-
 ## notificationPanel
 
 A fullscreen notification browser: a live flow of every notification on the
@@ -617,43 +578,6 @@ it in the settings.
 
 A pill in the bar with a popout under it, rather than a fullscreen panel.
 
-## fileActions
-
-Long file operations — copies, moves, trashes, downloads, clones — reported
-from the `fct` wrappers: the shell-level `cp`, `mv`, `rm`, `rsync`, `scp`,
-`curl`, `wget`, `aria2c`, `torrent` and `git-clone` that log what they moved.
-
-```
-   [ ⧉ 94% +1 ]     ← newest running action, its progress, and one more behind it
-```
-
-Clicking opens the list: everything running on top, with a progress bar, rate,
-ETA and the file being worked on right now, and the last finished actions
-underneath with how they went — file count, size, how long it took, and the
-failure sentence when it failed.
-
-It reads the two outputs those wrappers already have, because neither one
-answers the whole question. Running actions come from the live state directory
-(`$XDG_RUNTIME_DIR/matrix/fct`, one JSON file per operation, deleted the moment
-it ends; `matrix/dejavu` is the pre-rename name and is used only if that is
-what exists). Finished ones come from the event log — `~/.local/state/fct.json`,
-or `journalctl -t matrix-fct` when that file cannot be read — which is the only
-place that records how anything went. So the finished list is already there the
-first time the popout is opened, and survives a restart.
-
-Two things it does that a progress bar does not. An action whose state file has
-stopped changing is flagged **stalled** rather than left sitting at a frozen
-94% — nothing in that file says whether the process writing it is still alive.
-And a file that vanishes without a log record yet shows as a provisional
-**ended** row, replaced by the real outcome as soon as the log catches up.
-
-Nothing about it is `fct`-specific beyond the defaults: field names are matched
-loosely and every field is optional, so any writer that drops a JSON file per
-operation into a directory shows up here. The full contract is in the plugin's
-README.
-
-→ [fileActions/README.md](fileActions/README.md)
-
 ## mountManager
 
 Every disk in the bar, with the two buttons that matter: mount it, or unmount
@@ -761,36 +685,6 @@ is retried after 10 minutes, nothing runs while there is no network, and the
 pill turns amber below a speed you set.
 
 → [speedTest/README.md](speedTest/README.md)
-
----
-
-# A bar of its own
-
-## matrixBar
-
-A second bar on the left edge with one block for every machine in matrix —
-this one first, underlined — drawn from DankBar's own settings so the two
-look alike. Unlike DankBar's single column of pills it puts two things side
-by side:
-
-- CPU and GPU, memory and swap, disk 1 and disk 2, and every removable disk,
-  as bars filling from the bottom with the percentage under each;
-- the battery, when there is one;
-- a phone's signal next to one icon for Wi-Fi or mobile data, and its calls
-  (with missed calls) next to the mobile data used this cycle, as a ring;
-- then, in circles: ssh connections to it now, Syncthing working, idle or
-  paused, and the rsync pairs and backups running now — red when one failed
-  last time, a pause sign while one is held back by `matrix sync pause` or by
-  a machine on mobile data. Syncthing shows paused on mobile data too.
-
-Hovering anything says more. The machines are the ones the installed
-`matrix` fans out to, each read over one ssh that stays open (riding
-ssh-link's connection), every 5 seconds — a phone every 15, as root.
-`dms ipc call matrixBar toggle` shows or hides it.
-
-![Matrix Bar](matrixBar/docs/bar.png)
-
-→ [matrixBar/README.md](matrixBar/README.md)
 
 ---
 
@@ -1030,24 +924,14 @@ every bridge's own output there as well.
 ## A note on trust
 
 These plugins run as your user, with your permissions. So do all DMS plugins —
-there is no sandbox. Six are worth naming specifically:
+there is no sandbox. Four are worth naming specifically:
 
 - **commandRunner** runs what you configure, verbatim and unsanitized. That's
   the point of a command launcher, and anyone who can write its settings could
   already run commands as you.
-- **systemPanel** reads the journal, wtmp, systemd and `ss` — all as your own
-  user, no root and no helper daemon — and displays who has logged into the
-  machine. Its all-machines page runs `matrix log`, which ssh-es into every
-  host matrix knows with your keys and shows the same about each of them.
-  Treat the panel as you'd treat that output.
 - **callRunner** reads your phone's contacts and call log as root, keeps the
   contacts in its plugin state on this machine, and starts calls on the
   phone. A number reaches the phone only as digits, `+`, `*` and `#`.
-- **matrixBar** keeps an ssh connection open to every machine matrix knows,
-  with your keys, and runs a probe there every few seconds — on a phone as
-  root, through `su`, since signal, calls and the data counter are root's to
-  read. Nothing is installed on the far end: the probe is sent each time it
-  connects, and is `matrixBar/scripts/probe.sh` to read.
 - **sshManager** can hold a plaintext password per host, deliberately kept out
   of the ordinary settings file but still just a 0600 file on disk. Any other
   enabled plugin can ask for it — there's no extra gate beyond being enabled

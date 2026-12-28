@@ -152,15 +152,15 @@ since the combo never types a character.
 
 ## Implementation notes
 
-This plugin follows the same two non-obvious rules as `systemPanel` (see its
-README for the detail): a `PanelWindow` declared inline inside a
+This plugin follows two non-obvious rules: a
+`PanelWindow` declared inline inside a
 `PluginComponent` never becomes a layer surface — it has to come from a
 `LazyLoader` — and on Hyprland the shell ignores layer-shell exclusive
 keyboard focus in favour of `hyprland_focus_grab`, so the window mirrors the
 shell's own `KeyboardFocus` policy plus `DankFocusGrab` rather than hardcoding
 `WlrKeyboardFocus.Exclusive`.
 
-Unlike `systemPanel`, there are no background processes here at all —
+There are no background processes here at all —
 `NotificationService.historyList` is a live QML property, so every tile is
 just a filtered/sorted binding over it. No polling. The one timer is the
 clock every card's "x minutes ago" is measured against, re-read when the panel

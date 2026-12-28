@@ -100,8 +100,8 @@ quickshell -p <shell-path> ipc call wallpaperSearch toggle   # also: open, close
 
 ## Implementation notes
 
-Same non-obvious rules as the other panels in this repo (see `systemPanel`'s
-README for the fullest detail): a `PanelWindow` declared inline inside a
+Same non-obvious rules as the other panels in this repo: a
+`PanelWindow` declared inline inside a
 `PluginComponent` never becomes a layer surface — it has to come from a
 `LazyLoader`; on Hyprland the shell ignores layer-shell exclusive keyboard
 focus in favour of `hyprland_focus_grab`; the window's `LazyLoader` stays
