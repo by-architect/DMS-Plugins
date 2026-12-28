@@ -2,7 +2,7 @@
 
 Plugins for [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell).
 
-Twenty-six plugins in six shapes: **launcher** plugins that answer a trigger word
+Twenty-seven plugins in six shapes: **launcher** plugins that answer a trigger word
 you type into the launcher, **panels** that open fullscreen over the shell on a
 keybind, **bar widgets** that live in the bar and open a popout under themselves,
 the **chat manager** that is the chat system itself, **chat providers** that
@@ -26,6 +26,7 @@ piece of shell chrome.
 | [controlPanel](controlPanel/) | panel + bar widget | keybind / IPC | — |
 | [wallpaperSearch](wallpaperSearch/) | panel + bar widget | keybind / IPC | `curl` |
 | [quickNotes](quickNotes/) | panel | keybind / IPC | a Nextcloud (or any CalDAV) account |
+| [translate](translate/) | panel | keybind / IPC | — |
 | [notificationLine](notificationLine/) | overlay | every notification | — |
 | [mountManager](mountManager/) | bar widget | the pill, and its popout | `lsblk`, `udisksctl` |
 | [processWidget](processWidget/) | bar widget | the pill, and its popout | `ps` |
@@ -534,6 +535,18 @@ a file of its own created mode 0600 — or read from an agenix/sops secret.
 
 → [quickNotes/README.md](quickNotes/README.md)
 
+## translate
+
+A keybind opens it with the cursor in its field, and the translation appears as
+you type. The language is detected: anything becomes Turkish, and Turkish
+becomes English. Both languages can be changed in the settings. `Enter` copies
+the translation and closes the window.
+
+It asks Google, and MyMemory when Google does not answer. Neither needs an
+account.
+
+→ [translate/README.md](translate/README.md)
+
 ## notificationLine
 
 Notifications as chat lines instead of cards — one notification, one line,
@@ -925,7 +938,7 @@ every bridge's own output there as well.
 ## A note on trust
 
 These plugins run as your user, with your permissions. So do all DMS plugins —
-there is no sandbox. Four are worth naming specifically:
+there is no sandbox. Five are worth naming specifically:
 
 - **commandRunner** runs what you configure, verbatim and unsanitized. That's
   the point of a command launcher, and anyone who can write its settings could
@@ -937,6 +950,8 @@ there is no sandbox. Four are worth naming specifically:
   of the ordinary settings file but still just a 0600 file on disk. Any other
   enabled plugin can ask for it — there's no extra gate beyond being enabled
   at all. Prefer key-based auth; it's the default.
+- **translate** sends what you type in its window to Google or MyMemory as you
+  write.
 - **whatsappChat** holds your WhatsApp session and talks to WhatsApp's servers.
   It uses [whatsmeow](https://github.com/tulir/whatsmeow), the library most
   third-party WhatsApp clients are built on. WhatsApp does not sanction

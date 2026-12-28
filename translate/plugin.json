@@ -1,0 +1,15 @@
+{
+    "id": "translate",
+    "name": "Translate",
+    "description": "A keybind away: type and the translation appears as you write. The language is detected; everything becomes Turkish and Turkish becomes English, or any other two languages picked in the settings",
+    "version": "1.0.0",
+    "author": "neo",
+    "type": "composite",
+    "capabilities": ["daemon", "network"],
+    "icon": "translate",
+    "settings": "./TranslateSettings.qml",
+    "components": {
+        "daemon": "./TranslateDaemon.qml"
+    },
+    "permissions": ["settings_read", "settings_write", "network"]
+}
