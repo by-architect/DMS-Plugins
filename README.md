@@ -516,6 +516,7 @@ chips under each task. Click a chip above the list to filter by that tag.
 | `Alt+H` / `Alt+L` | cycle backward / forward through the tags and **All** |
 | `Ctrl+Enter` | done, or not done again |
 | `Ctrl+E` | edit it — its text goes into the field; `Enter` saves, `Esc` leaves it as it was |
+| `Ctrl+O` | open its first link; links in the list can be clicked too |
 | `Ctrl+Shift+C` | copy it: the title, and the notes on the lines after |
 | `Ctrl+Delete` | delete it (`Ctrl+Z` brings it back for 8 seconds) |
 

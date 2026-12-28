@@ -561,13 +561,70 @@ Item {
         }
 
         function test_ctrl_shift_c_copies_the_selected_task() {
-            keyClick(Qt.Key_C, Qt.ControlModifier | Qt.ShiftModifier);
-            compare(svc.copies, 0, "nothing selected, nothing copied");
+            const copy = () => keyClick(Qt.Key_C, Qt.ControlModifier | Qt.ShiftModifier);
+            copy();
+            compare(svc.copied, "gamma\ng notes", "nothing selected: the newest, its title and notes");
+            verify(card.noteText.indexOf("Copied “gamma”") === 0, "and says so");
             ctrl(Qt.Key_K);
-            keyClick(Qt.Key_C, Qt.ControlModifier | Qt.ShiftModifier);
-            compare(svc.copied, "gamma\ng notes", "the title and its notes");
-            verify(card.noteText.indexOf("Copied") === 0, "and says so");
+            ctrl(Qt.Key_K);
+            copy();
+            compare(svc.copied, "beta");
+            compare(svc.copies, 2);
             compare(field.text, "", "the field is not touched");
+            field.text = "nothing like this";
+            copy();
+            compare(svc.copies, 2);
+            compare(card.noteText, "No task to copy");
+        }
+
+        function test_ctrl_o_opens_the_first_link_and_closes() {
+            svc.add("read https://example.com/a?b=1&c=2.\nand www.example.org");
+            ctrl(Qt.Key_O);
+            compare(svc.opened.join(), "https://example.com/a?b=1&c=2");
+            compare(root.closes, 1, "out of the browser's way");
+            ctrl(Qt.Key_K);
+            ctrl(Qt.Key_K);
+            ctrl(Qt.Key_O);
+            compare(svc.opened.length, 1);
+            compare(card.noteText, "No link in “gamma”");
+            compare(root.closes, 1, "nothing opened, still here");
+        }
+
+        function test_clicking_a_link_opens_that_one_and_beside_it_selects() {
+            svc.add("https://example.com/first now\nhttps://example.com/x?a=1&b=2 <b>");
+            const list = findChild(card, "taskList");
+            tryVerify(() => list.itemAtIndex(0) && list.itemAtIndex(0).task.summary.indexOf("https") === 0);
+            const row = list.itemAtIndex(0);
+            const notes = findChild(row, "taskNotes");
+            tryVerify(() => notes.width > 0 && notes.linkAt(10, notes.height / 2) !== "");
+            mouseClick(notes, 10, notes.height / 2);
+            compare(svc.opened.join(), "https://example.com/x?a=1&b=2", "the one clicked, not the first");
+            compare(card.selectedUid, "", "opening is not selecting");
+            const title = findChild(row, "taskTitle");
+            mouseClick(title, title.width - 5, title.height / 2);
+            compare(svc.opened.length, 1, "beside the link");
+            compare(card.selectedUid, row.task.uid);
+        }
+
+        function test_the_link_button_shows_only_with_a_link() {
+            svc.add("https://example.com");
+            const list = findChild(card, "taskList");
+            tryVerify(() => list.itemAtIndex(1) && list.itemAtIndex(1).task.summary === "gamma");
+            verify(findChild(list.itemAtIndex(0), "openLink").visible);
+            verify(!findChild(list.itemAtIndex(1), "openLink").visible);
+            findChild(list.itemAtIndex(0), "openLink").clicked();
+            compare(svc.opened.join(), "https://example.com");
+        }
+
+        function test_opening_a_link_keeps_an_edit() {
+            svc.add("https://example.com");
+            ctrl(Qt.Key_E);
+            keyClick(Qt.Key_X);
+            ctrl(Qt.Key_O);
+            compare(svc.opened.length, 1);
+            verify(card.editing);
+            compare(field.text, "https://example.comx");
+            compare(root.closes, 0);
         }
 
         function test_ctrl_w_and_ctrl_u_in_the_field() {

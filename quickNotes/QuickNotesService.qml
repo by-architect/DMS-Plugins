@@ -117,6 +117,13 @@ Item {
         });
     }
 
+    // A link from a task, in the browser. Only web addresses: a task can come
+    // from a list somebody else writes to.
+    function openLink(url) {
+        if (/^https?:\/\/[^\s<>"']+$/i.test(url))
+            Quickshell.execDetached(["xdg-open", url]);
+    }
+
     // Gone from the list now, from the server Sync.UNDO_MS later.
     function remove(uid) {
         return engine ? engine.remove(uid) : false;

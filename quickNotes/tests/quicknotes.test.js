@@ -418,6 +418,21 @@ test("view: oldest at the top, subtasks under their parent, newest next to the f
     assert.deepStrictEqual(plain(found.map(r => r.uid)), ["g", "c"]);
 });
 
+test("view: links are found without the sentence around them", () => {
+    const urls = s => plain(View.links(s).map(l => l.url));
+    assert.deepStrictEqual(urls("see https://a.example/x?b=1&c=2."), ["https://a.example/x?b=1&c=2"]);
+    assert.deepStrictEqual(urls("(https://a.example/Foo_(bar)), www.b.example!"), ["https://a.example/Foo_(bar)", "https://www.b.example"]);
+    assert.deepStrictEqual(urls("(see https://a.example/x.)"), ["https://a.example/x"]);
+    assert.deepStrictEqual(urls("file:///etc/passwd javascript:alert(1) https:// www. a.b"), []);
+    assert.strictEqual(View.firstLink({ summary: "t", description: "HTTP://A.example" }), "HTTP://A.example");
+    assert.strictEqual(View.firstLink({ summary: "t" }), "");
+});
+
+test("view: only links become markup, the rest is escaped", () => {
+    const s = "<b> & https://a.example/?x=1&y=2\n  end";
+    assert.strictEqual(View.linkMarkup(s, View.links(s)), '&lt;b&gt; &amp; <a href="0">https://a.example/?x=1&amp;y=2</a><br>&nbsp; end');
+});
+
 test("view: ages and the sync line", () => {
     const now = Date.UTC(2026, 10, 14, 12);
     assert.strictEqual(View.age(now - 30000, now), "now");

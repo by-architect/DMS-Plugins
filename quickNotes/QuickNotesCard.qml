@@ -12,7 +12,7 @@ import "sync.js" as Sync
 //
 // The field keeps the keyboard the whole time, so typing always types; the
 // selected task is only a highlight that Ctrl+J/K walk up and down, and
-// what Ctrl+Enter, Ctrl+Delete, Ctrl+E and Ctrl+Shift+C act on. The draft
+// what Ctrl+Enter, Ctrl+Delete, Ctrl+E, Ctrl+O and Ctrl+Shift+C act on. The draft
 // filters the list as you type. Enter saves it even when there are matches.
 // Ctrl+E puts a task's text in the field and sets the draft aside for the edit.
 //
@@ -246,13 +246,24 @@ Rectangle {
         return (t.summary || "") + (t.description ? "\n" + t.description : "");
     }
 
+    // The selected task -- or, with nothing selected, the newest, the one right
+    // above the field: what Ctrl+E, Ctrl+O and Ctrl+Shift+C act on.
+    function targetTask() {
+        return rows[Math.max(0, selectedIndex)] || null;
+    }
+
+    function note(text) {
+        noteText = text;
+        noteTimer.restart();
+    }
+
     // Ctrl+E: the selected task's text into the field, to change -- or, with
     // nothing selected, the newest task's, the one most likely just typed
     // wrong. What was in the field is set aside until the edit is over.
     function startEdit() {
         if (editing || !service)
             return;
-        const r = selectedIndex >= 0 ? rows[selectedIndex] : rows[0];
+        const r = targetTask();
         if (!r)
             return;
         pendingListStep = 0;
@@ -293,14 +304,41 @@ Rectangle {
         Qt.callLater(positionSelection);
     }
 
-    // Ctrl+Shift+C: the selected task's text on the clipboard.
-    function copySelected() {
-        const r = selectedIndex >= 0 ? rows[selectedIndex] : null;
-        if (!r || !service)
+    // Ctrl+Shift+C: the task's text on the clipboard.
+    function copyTask() {
+        const r = targetTask();
+        if (!service)
             return;
+        if (!r) {
+            note("No task to copy");
+            return;
+        }
         service.copy(taskText(r));
-        noteText = "Copied “" + (r.summary || "(untitled)") + "”";
-        noteTimer.restart();
+        note("Copied “" + (r.summary || "(untitled)") + "”");
+    }
+
+    // A link opens behind this window, so the window makes way for it --
+    // unless a task is being edited, which closing would throw away.
+    function openLink(url) {
+        if (!service)
+            return;
+        service.openLink(url);
+        if (editing) {
+            note("Link opened behind this window");
+            field.forceActiveFocus();
+        } else {
+            closeRequested();
+        }
+    }
+
+    // Ctrl+O: the task's first link.
+    function openTaskLink() {
+        const r = targetTask();
+        const url = r ? View.firstLink(r) : "";
+        if (url)
+            openLink(url);
+        else
+            note(r ? "No link in “" + (r.summary || "(untitled)") + "”" : "No task to open a link from");
     }
 
     function stepBack() {
@@ -324,6 +362,11 @@ Rectangle {
 
     function listShortcut(event) {
         return event.modifiers === Qt.ControlModifier && (event.key === Qt.Key_H || event.key === Qt.Key_N || event.key === Qt.Key_P);
+    }
+
+    // Ctrl+O and Ctrl+Shift+C.
+    function taskShortcut(event) {
+        return (event.key === Qt.Key_O && event.modifiers === Qt.ControlModifier) || (event.key === Qt.Key_C && event.modifiers === (Qt.ControlModifier | Qt.ShiftModifier));
     }
 
     function handleKey(event) {
@@ -371,8 +414,11 @@ Rectangle {
         }
         // Ctrl+Shift+C, not Ctrl+C: that one copies what is selected in the
         // field, as ever.
-        if (ctrl && shift && event.key === Qt.Key_C) {
-            copySelected();
+        if (taskShortcut(event)) {
+            if (event.key === Qt.Key_C)
+                copyTask();
+            else
+                openTaskLink();
             event.accepted = true;
             return;
         }
@@ -657,6 +703,7 @@ Rectangle {
                         card.select(task.uid);
                         card.toggle(task.uid);
                     }
+                    onLinkRequested: url => card.openLink(url)
                     // DMS buttons take the keyboard when clicked; it goes
                     // straight back to the field.
                     onDeleteRequested: {
@@ -762,7 +809,7 @@ Rectangle {
                     // before any shortcut of the window's is asked.
                     Keys.forwardTo: [editKeys]
                     Keys.onShortcutOverride: event => {
-                        if (editKeys.claims(event) || card.tagShortcut(event) || card.listShortcut(event))
+                        if (editKeys.claims(event) || card.tagShortcut(event) || card.listShortcut(event) || card.taskShortcut(event))
                             event.accepted = true;
                     }
                     Keys.onPressed: event => card.handleKey(event)
@@ -784,12 +831,12 @@ Rectangle {
         StyledText {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
-            text: card.editing ? "Enter save the change · Shift+Enter new line · Ctrl+W/U delete a word / all · Esc leave it as it was" : "Enter save · Shift+Enter new line · Ctrl+J/K move · Ctrl+N/P lists · Ctrl+H " + (card.hideCompleted ? "show done" : "hide done") + (tagBar.visible ? " · Alt+H/L tags" : "") + " · Ctrl+Enter done · Ctrl+E edit · Ctrl+Shift+C copy · Ctrl+Del delete · Ctrl+R sync · Esc close"
+            text: card.editing ? "Enter save the change · Shift+Enter new line · Ctrl+W/U delete a word / all · Esc leave it as it was" : "Enter save · Shift+Enter new line · Ctrl+J/K move · Ctrl+N/P lists · Ctrl+H " + (card.hideCompleted ? "show done" : "hide done") + (tagBar.visible ? " · Alt+H/L tags" : "") + " · Ctrl+Enter done · Ctrl+E edit · Ctrl+O open link · Ctrl+Shift+C copy · Ctrl+Del delete · Ctrl+R sync · Esc close"
             font.pixelSize: Theme.fontSizeSmall - 1
             color: Theme.surfaceVariantText
             opacity: 0.8
             wrapMode: Text.WordWrap
-            maximumLineCount: 2
+            maximumLineCount: 3
             elide: Text.ElideRight
         }
     }

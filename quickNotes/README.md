@@ -77,7 +77,8 @@ off or restart the plugin. Finish or cancel an edit before using these keys.
 ## Keys
 
 The field keeps the keyboard while you move the highlight with Ctrl+J/K.
-Ctrl+Enter, Ctrl+Delete, Ctrl+E and Ctrl+Shift+C act on the highlighted task.
+Ctrl+Enter, Ctrl+Delete, Ctrl+E, Ctrl+O and Ctrl+Shift+C act on the highlighted
+task. With none highlighted, Ctrl+E, Ctrl+O and Ctrl+Shift+C take the newest.
 
 | Key | Does |
 |---|---|
@@ -92,7 +93,8 @@ Ctrl+Enter, Ctrl+Delete, Ctrl+E and Ctrl+Shift+C act on the highlighted task.
 | `Ctrl+E` | edit the selected task — with nothing selected, the newest: its title, and its notes on the lines after, go into the field, and whatever was typed there waits |
 | `Enter`, while editing | save the change (left blank, or unchanged, nothing changes) and give the field back what was in it |
 | `Esc`, while editing | leave the task as it was |
-| `Ctrl+Shift+C` | copy the selected task: its title, and its notes on the lines after |
+| `Ctrl+O` | open the first link in the selected task and close the window |
+| `Ctrl+Shift+C` | copy the selected task — with nothing selected, the newest: its title, and its notes on the lines after |
 | `Ctrl+W` / `Ctrl+U` | delete the word before the cursor / everything in the field (`Ctrl+Z` puts either back) |
 | `Ctrl+Delete` | delete the selected task (with nothing selected, it is the field's own delete-next-word) |
 | `Ctrl+Z` | while "Deleted … — Ctrl+Z brings it back" shows (8 seconds), bring the deleted task back; otherwise the field's own undo |
@@ -101,6 +103,14 @@ Ctrl+Enter, Ctrl+Delete, Ctrl+E and Ctrl+Shift+C act on the highlighted task.
 
 Clicking works too: a task's circle marks it done, the ✕ that shows on hover
 deletes it, and clicking a task selects it.
+
+## Links
+
+Web links in a task's title and notes are clickable (`http`, `https`, and
+addresses starting with `www.`). A task with a link also has an open button on
+the right, which opens the first one, as `Ctrl+O` does. The window closes so you
+can see the page. While you are editing a task it stays open, so the edit isn't
+lost. Links open with `xdg-open`.
 
 ## Nothing waits on the network
 

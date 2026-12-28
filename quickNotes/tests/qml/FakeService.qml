@@ -32,6 +32,8 @@ Item {
     // What copy() was last given, and how many times.
     property string copied: ""
     property int copies: 0
+    // What openLink() was given, in order.
+    property var opened: []
 
     function refresh() {
         engine = lists.current;
@@ -47,6 +49,7 @@ Item {
         syncs = 0;
         copied = "";
         copies = 0;
+        opened = [];
         keepDoneHours = 24;
         const now = Date.now();
         const items = {};
@@ -113,6 +116,10 @@ Item {
     function copy(text) {
         copied = text;
         copies++;
+    }
+
+    function openLink(url) {
+        opened = opened.concat([url]);
     }
 
     function remove(uid) {

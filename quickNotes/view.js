@@ -103,6 +103,61 @@ function rows(tasks, opts) {
     return order(shown).reverse();
 }
 
+// Take the sentence back off a link: a full stop after it, or a closing
+// bracket it did not open itself.
+function _trimLink(url) {
+    let out = url;
+    for (;;) {
+        const last = out.slice(-1);
+        const open = last === ")" ? "(" : last === "]" ? "[" : "";
+        if (/[.,;:!?]/.test(last) || (open && out.split(last).length > out.split(open).length))
+            out = out.slice(0, -1);
+        else
+            return out;
+    }
+}
+
+// The web links in a text, in order: { start, end, url }. Only http and
+// https are ever opened; "www." without either is taken as https.
+function links(text) {
+    const pattern = /\b(?:https?:\/\/|www\.)[^\s<>"']+/gi;
+    const s = String(text || "");
+    const out = [];
+    let m;
+    while ((m = pattern.exec(s)) !== null) {
+        const shown = _trimLink(m[0]);
+        const web = /^www\./i.test(shown);
+        if (!/^(?:https?:\/\/|www\.)[^\/?#.]/i.test(shown))
+            continue;
+        out.push({
+            start: m.index,
+            end: m.index + shown.length,
+            url: web ? "https://" + shown : shown
+        });
+    }
+    return out;
+}
+
+// A task's first link, looking at its title and then its notes, or "".
+function firstLink(task) {
+    const found = links(task.summary + "\n" + (task.description || ""));
+    return found.length ? found[0].url : "";
+}
+
+// The text as markup with its links clickable, everything else escaped. A
+// link's href is its number in links(), so no address has to survive markup.
+function linkMarkup(text, found) {
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/ (?= )/g, "&nbsp;").replace(/\n /g, "\n&nbsp;").replace(/\n/g, "<br>");
+    const s = String(text || "");
+    let out = "";
+    let at = 0;
+    found.forEach((l, i) => {
+        out += esc(s.slice(at, l.start)) + "<a href=\"" + i + "\">" + esc(s.slice(l.start, l.end)) + "</a>";
+        at = l.end;
+    });
+    return out + esc(s.slice(at));
+}
+
 // "now", "5m", "3h", "2d", "3w", then the date.
 function age(ms, nowMs) {
     if (!ms)

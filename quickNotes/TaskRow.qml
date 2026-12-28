@@ -7,7 +7,8 @@ import "view.js" as View
 
 // One task: its circle, its title (struck through once done) with its notes
 // and tags under it, and on the right whether it is still on its way to the server,
-// how old it is, and a delete button that shows on hover.
+// how old it is, a button that opens its link when it has one, and a delete
+// button that shows on hover.
 Rectangle {
     id: row
 
@@ -21,8 +22,10 @@ Rectangle {
     signal selectRequested
     signal toggleRequested
     signal deleteRequested
+    signal linkRequested(string url)
 
     readonly property bool done: !!task && task.completed === true
+    readonly property string firstLink: task ? View.firstLink(task) : ""
     readonly property string failed: task && task.failed ? task.failed : ""
 
     height: Math.max(36, body.implicitHeight + Theme.spacingS * 2)
@@ -73,21 +76,23 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 2
 
-        StyledText {
+        LinkText {
+            objectName: "taskTitle"
             width: parent.width
-            text: row.task ? row.task.summary || "(untitled)" : ""
-            wrapMode: Text.Wrap
+            source: row.task ? row.task.summary || "(untitled)" : ""
+            onLinkRequested: url => row.linkRequested(url)
             font.pixelSize: Theme.fontSizeMedium
             font.strikeout: row.done
             color: row.done ? Theme.surfaceVariantText : Theme.surfaceText
         }
 
         // Two lines of notes, all of them when selected.
-        StyledText {
+        LinkText {
+            objectName: "taskNotes"
             width: parent.width
-            visible: text !== ""
-            text: row.task ? row.task.description || "" : ""
-            wrapMode: Text.Wrap
+            visible: source !== ""
+            source: row.task ? row.task.description || "" : ""
+            onLinkRequested: url => row.linkRequested(url)
             maximumLineCount: row.selected ? 40 : 2
             elide: Text.ElideRight
             font.pixelSize: Theme.fontSizeSmall
@@ -163,6 +168,16 @@ Rectangle {
             font.pixelSize: Theme.fontSizeSmall
             color: Theme.surfaceVariantText
             anchors.verticalCenter: parent.verticalCenter
+        }
+
+        // The first link; the others are clicked where they stand.
+        DankActionButton {
+            objectName: "openLink"
+            visible: row.firstLink !== ""
+            iconName: "open_in_new"
+            iconSize: 16
+            anchors.verticalCenter: parent.verticalCenter
+            onClicked: row.linkRequested(row.firstLink)
         }
 
         DankActionButton {
