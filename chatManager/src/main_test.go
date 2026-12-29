@@ -79,6 +79,7 @@ func TestLaneFor(t *testing.T) {
 	assert.Equal(t, laneFor(req("chat.setEnabled", target)), laneFor(req("chat.setProviderSettings", target)),
 		"a provider being switched on is not overtaken by its own settings")
 	assert.NotEmpty(t, laneFor(req("chat.linkPreview", nil)))
+	assert.NotEmpty(t, laneFor(req("chat.history", map[string]any{"messageId": "linked"})))
 	assert.NotEqual(t, laneFor(req("chat.linkPreview", nil)), laneFor(req("chat.send", target)))
 
 	for _, method := range []string{"chat.history", "chat.markRead", "chat.setFocus", "chat.chats", "chat.resolve"} {

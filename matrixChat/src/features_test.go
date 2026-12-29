@@ -79,6 +79,35 @@ func batchIDs(frame map[string]any) []string {
 
 // ---------------------------------------------------------------- history
 
+func TestMessageContextKeepsTheScrollPosition(t *testing.T) {
+	b := testBridge()
+	b.updateRoom(testRoom, func(info *roomInfo) { info.BackfillToken, info.BackfillTS = "recent", 5000 })
+	client := &fakeHistory{context: &mautrix.RespContext{
+		Event:        textEvent("$mail", testAda, 2000, "mail"),
+		EventsBefore: []*event.Event{textEvent("$prev", testAda, 1000, "previous")},
+		EventsAfter:  []*event.Event{textEvent("$next", testAda, 3000, "next")},
+		Start:        "old",
+	}}
+	frames := captureEvents(t, func() {
+		if err := b.messageContext(context.Background(), client, testRoom, "$mail"); err != nil {
+			t.Fatal(err)
+		}
+	})
+	batches := framesNamed(frames, "messages")
+	if len(batches) != 1 || batches[0]["backfill"] != true || strings.Join(batchIDs(batches[0]), ",") != "$prev,$mail,$next" {
+		t.Fatalf("expected the linked message and its context as history, got %+v", frames)
+	}
+	if strings.Join(client.asked, ",") != "context:$mail" || b.room(testRoom).BackfillToken != "recent" {
+		t.Fatalf("unexpected pagination after opening link: %v", client.asked)
+	}
+	if b.messageContext(context.Background(), client, testRoom, "$other") == nil {
+		t.Fatal("accepted a different message")
+	}
+	if b.messageContext(context.Background(), client, "!other:example.org", "$mail") == nil {
+		t.Fatal("accepted a different room")
+	}
+}
+
 // Scrolling up carries on from where the last page stopped: the token is used
 // as it is, everything it returns goes out as one backfill batch, oldest
 // first, and the place it got to is kept for next time.

@@ -312,7 +312,7 @@ func laneFor(req models.Request) string {
 		// lane per conversation. The newest page stays in line here: opening a
 		// conversation reads where it had been read, and that has to be
 		// answered before the markRead queued right behind it.
-		if models.GetOr(req, "before", 0) > 0 {
+		if models.GetOr(req, "before", 0) > 0 || models.GetOr(req, "messageId", "") != "" {
 			return "history\x00" + provider + "\x00" + chatID
 		}
 	case "chat.startChat":

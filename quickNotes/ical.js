@@ -212,7 +212,7 @@ function _tags(todo) {
     return tags;
 }
 
-// Calendar object text -> { uid, summary, description, tags, completed,
+// Calendar object text -> { uid, summary, description, url, tags, completed,
 // completedAt, created, modified, parent }, or null when it holds no to-do.
 //
 // Done means a COMPLETED date or STATUS:COMPLETED -- Nextcloud Tasks looks at
@@ -233,6 +233,7 @@ function readTask(text) {
         uid: value("UID").trim(),
         summary: unescapeText(value("SUMMARY")),
         description: unescapeText(value("DESCRIPTION")),
+        url: value("URL").trim(),
         tags: _tags(todo),
         completed: completedAt > 0 || status === "COMPLETED" || status === "CANCELLED",
         completedAt: completedAt,

@@ -56,7 +56,7 @@ func main() {
 		"protocol": ProtocolVersion,
 		"capabilities": []string{
 			"send", "markRead", "media", "reply", "revoke", "groups", "richText",
-			"markdown", "invites", "history", "reactions", "edit", "typing",
+			"markdown", "invites", "history", "historyContext", "reactions", "edit", "typing",
 			"startChat", "mute", "members",
 		},
 	})

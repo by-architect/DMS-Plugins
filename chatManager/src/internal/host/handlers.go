@@ -2,9 +2,12 @@ package host
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -296,6 +299,24 @@ func handleHistory(ctx context.Context, conn *models.Conn, req models.Request, m
 	b, bridgeErr := m.bridgeFor(provider)
 	canFetch := bridgeErr == nil && b.HasCapability(CapHistory) && !m.HistoryEnded(provider, chatID)
 
+	// Keep the newest page for a recent link. For an older one, jump by
+	// id without walking every page in between. A missing message leaves
+	// the room open and the caller can report that the link has gone stale.
+	messageID := models.GetOr(req, "messageId", "")
+	if before == 0 && messageID != "" && !containsMessage(msgs, messageID) {
+		if target, ok := m.linkedMessage(ctx, b, provider, chatID, messageID); ok {
+			msgs, hasMore, err = m.Store().Page(ctx, provider, chatID, target.TS+1, limit)
+			if err != nil {
+				models.RespondError(conn, req.ID, err.Error())
+				return
+			}
+			// A whole page can share one timestamp.
+			if !containsMessage(msgs, messageID) {
+				msgs = append(msgs, target)
+			}
+		}
+	}
+
 	switch {
 	case before > 0 && !hasMore && canFetch && len(msgs) < limit:
 		// The store ran out short of what was asked, and the provider can look
@@ -350,6 +371,27 @@ func handleHistory(ctx context.Context, conn *models.Conn, req models.Request, m
 	models.Respond(conn, req.ID, historyResult{
 		Messages: msgs, HasMore: hasMore, ReadUpTo: readUpTo, Unread: unread,
 	})
+}
+
+func containsMessage(page []chat.Message, id string) bool {
+	return slices.ContainsFunc(page, func(msg chat.Message) bool { return msg.ID == id })
+}
+
+func (m *Manager) linkedMessage(ctx context.Context, b *bridge, provider, chatID, messageID string) (chat.Message, bool) {
+	msg, err := m.Store().MessageByID(ctx, provider, chatID, messageID)
+	if errors.Is(err, sql.ErrNoRows) && b != nil && b.HasCapability(CapHistoryContext) {
+		// A context lookup says nothing about whether the beginning of the
+		// room has been reached. Leave the normal pagination state alone.
+		fetch, cancel := context.WithTimeout(ctx, historyBudget)
+		defer cancel()
+		if _, err = b.call(fetch, MethodHistory, map[string]any{
+			"chatId": chatID, "messageId": messageID,
+		}); err == nil {
+			m.drainIngest(fetch)
+			msg, err = m.Store().MessageByID(ctx, provider, chatID, messageID)
+		}
+	}
+	return msg, err == nil
 }
 
 const (

@@ -517,9 +517,12 @@ chips under each task. Click a chip above the list to filter by that tag.
 | `Alt+H` / `Alt+L` | cycle backward / forward through the tags and **All** |
 | `Ctrl+Enter` | done, or not done again |
 | `Ctrl+E` | edit it — its text goes into the field; `Enter` saves, `Esc` leaves it as it was |
-| `Ctrl+O` | open its first link; links in the list can be clicked too |
+| `Ctrl+O` | open the task's saved link or its first link in the text |
 | `Ctrl+Shift+C` | copy it: the title, and the notes on the lines after |
 | `Ctrl+Delete` | delete it (`Ctrl+Z` brings it back for 8 seconds) |
+
+Matrix links open existing rooms in Chats. For a mail task with a Matrix
+message link, `Ctrl+O` selects that email. Links in the email stay clickable.
 
 Nothing waits on the network. Opening shows the list as it was last read; the
 list is read again in the background every few minutes, never because the

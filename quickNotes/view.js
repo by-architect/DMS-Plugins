@@ -138,8 +138,36 @@ function links(text) {
     return out;
 }
 
-// A task's first link, looking at its title and then its notes, or "".
+// A task can come from a list somebody else writes to. Only a whole web
+// address may leave the plugin, including when it came from the URL field.
+function isWebUrl(url) {
+    return /^https?:\/\/(?![\/?#.])[^\s<>"'\x00-\x1f\x7f]+$/i.test(url);
+}
+
+// Split before decoding. Mail tasks can have a slash inside either id.
+// A user profile or a malformed link keeps its usual browser behavior.
+function matrixTarget(url) {
+    const match = /^https?:\/\/(?:matrix\.to\/#\/|app\.element\.io\/#\/room\/)([^/?]+)(?:\/([^/?]+))?\/?(?:\?[^#]*)?$/i.exec(url);
+    if (!match)
+        return null;
+    try {
+        const room = decodeURIComponent(match[1]);
+        const messageId = match[2] ? decodeURIComponent(match[2]) : "";
+        if (!/^(![^:]+(?::.+)?|#[^:]+:.+)$/.test(room) || (messageId && !/^\$.+/.test(messageId)))
+            return null;
+        if (/[\s\x00-\x1f\x7f\\<>"']/.test(room + messageId))
+            return null;
+        return {room, messageId};
+    } catch (e) {
+        return null;
+    }
+}
+
+// Mail tasks put the message link in URL and the email itself in the notes.
+// An address in the email is still clickable in its own right.
 function firstLink(task) {
+    if (isWebUrl(task.url))
+        return task.url;
     const found = links(task.summary + "\n" + (task.description || ""));
     return found.length ? found[0].url : "";
 }

@@ -17,7 +17,7 @@ import (
 // step with its own service. Each call answers the way a real bridge would --
 // what it produces is sent before the reply that says it is done.
 const featureScript = `#!/bin/sh
-echo '{"event":"ready","protocol":1,"capabilities":["send","markRead","history","reactions","edit","typing","startChat","mute"]}'
+echo '{"event":"ready","protocol":1,"capabilities":["send","markRead","history","historyContext","reactions","edit","typing","startChat","mute"]}'
 echo '{"event":"state","state":"connected"}'
 echo '{"event":"account","account":{"userId":"@me:example.org","verified":true}}'
 echo '{"event":"chat","chat":{"id":"c1","name":"Ada","lastTs":5000,"lastText":"newest"}}'
@@ -25,6 +25,10 @@ echo '{"event":"messages","messages":[{"id":"mine","chatId":"c1","ts":4000,"text
 while IFS= read -r line; do
   id=$(printf '%s' "$line" | sed -n 's/.*"id":\([0-9]*\).*/\1/p')
   case "$line" in
+    *'"method":"history"'*'"messageId":"linked"'*)
+      echo '{"event":"messages","backfill":true,"messages":[{"id":"linked","chatId":"c1","ts":3000,"text":"mail","kind":"text","senderId":"ada"}]}'
+      echo "{\"id\":$id,\"ok\":true}"
+      ;;
     *'"method":"history"'*)
       echo '{"event":"messages","backfill":true,"messages":[{"id":"m1","chatId":"c1","ts":1000,"text":"oldest","kind":"text","senderId":"ada"},{"id":"m2","chatId":"c1","ts":2000,"text":"older","kind":"text","senderId":"ada"}]}'
       echo "{\"id\":$id,\"ok\":true,\"result\":{\"hasMore\":false}}"
@@ -119,6 +123,29 @@ func TestOlderHistoryIsFetchedFromTheProvider(t *testing.T) {
 	again := historyRequest(t, m, 0)
 	assert.False(t, again.HasMore,
 		"once the provider has said there is nothing older, it should not be asked again")
+}
+
+func TestHistoryForMessageLink(t *testing.T) {
+	m, ctx := startFeatureProvider(t)
+	open := func(id string) []string {
+		t.Helper()
+		resp := request(t, m, "chat.history", map[string]any{
+			"provider": "feat", "chatId": "c1", "messageId": id, "limit": float64(1),
+		})
+		require.Empty(t, resp.Error)
+		var page historyPage
+		require.NoError(t, json.Unmarshal(*resp.Result, &page))
+		return ids(page.Messages)
+	}
+	assert.Equal(t, []string{"m5"}, open("m5"))
+	assert.Equal(t, []string{"mine"}, open("mine"), "already stored outside the latest page")
+	_, err := m.Store().InsertMessages(ctx, []chat.Message{
+		{Provider: "feat", ChatID: "other", ID: "linked", TS: 6000},
+	})
+	require.NoError(t, err)
+	assert.Equal(t, []string{"linked"}, open("linked"), "missing from this room, fetch the exact message")
+	assert.False(t, m.HistoryEnded("feat", "c1"))
+	assert.Equal(t, []string{"m5"}, open("missing"), "a stale link still opens the room")
 }
 
 func TestReactAndTakeItBack(t *testing.T) {

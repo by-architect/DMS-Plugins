@@ -4,6 +4,7 @@ import Quickshell.Io
 import qs.Common
 import qs.Services
 import "lists.js" as Lists
+import "view.js" as View
 
 // The task list and its sync, for the life of the plugin. The daemon owns
 // one of these; the window, the settings page and IPC all go through it.
@@ -46,7 +47,7 @@ Item {
     readonly property bool configured: server !== "" && user !== "" && password !== ""
 
     // --------------------------------------------------------------- model
-    // [{ uid, summary, description, tags, completed, completedAt, created,
+    // [{ uid, summary, description, url, tags, completed, completedAt, created,
     // modified, parent, href, pending, failed }] -- see sync.js.
     property var tasks: []
     property var status: ({
@@ -117,11 +118,18 @@ Item {
         });
     }
 
-    // A link from a task, in the browser. Only web addresses: a task can come
-    // from a list somebody else writes to.
+    // A shared task can point at a room we don't have. In that case keep
+    // the original web link, including any routing hints.
     function openLink(url) {
-        if (/^https?:\/\/[^\s<>"']+$/i.test(url))
-            Quickshell.execDetached(["xdg-open", url]);
+        if (!View.isWebUrl(url))
+            return;
+        const browser = () => Quickshell.execDetached(["xdg-open", url]);
+        const target = View.matrixTarget(url);
+        const chats = PluginService.pluginDaemonInstances?.chatManager;
+        if (target && typeof chats?.openChatLink === "function")
+            chats.openChatLink("matrixChat", target.room, target.messageId, browser);
+        else
+            browser();
     }
 
     // Gone from the list now, from the server Sync.UNDO_MS later.

@@ -398,6 +398,18 @@ A backfill batch is never counted as unread, whatever the read position says;
 nobody is waiting on history. A provider without the capability is still asked
 when the store has nothing older, without waiting, as before.
 
+### Message links
+
+Other plugins can call `openChatLink(provider, address, messageId, fallback)`
+on the Chat Manager daemon. The address must match an existing conversation
+ID or handle exactly. An empty message ID opens the room normally. If the
+manager can't identify a single conversation, it calls `fallback()`.
+
+When `chat.history` includes a `messageId`, the manager returns a page containing
+that message if available. A bridge with `historyContext` can fetch a missing
+message through `history` with `chatId` and `messageId`. It sends the result as
+a backfill batch. This lookup leaves the ordinary scroll position alone.
+
 ### Reactions
 
 `reactions` is a provider where a message can carry them. It reports each one,

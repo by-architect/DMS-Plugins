@@ -428,6 +428,35 @@ test("view: links are found without the sentence around them", () => {
     assert.strictEqual(View.firstLink({ summary: "t" }), "");
 });
 
+test("mail: a folded task URL survives edits and wins over links in the email", () => {
+    const url = "https://matrix.to/#/!mail%2Froom:test/$reply%2B%2F%3D?via=test&via=other.example";
+    const task = ICal.newTodo("mail", "Question\nSee https://example.com", 1)
+        .replace("END:VTODO", ICal.foldLine("URL;VALUE=URI:" + url) + "\r\nEND:VTODO");
+    const edited = ICal.withCompleted(ICal.withText(task, "Edited", "https://other.example", 2), true, 3);
+    for (const text of [task, edited]) {
+        const t = ICal.readTask(text);
+        assert.strictEqual(t.url, url);
+        assert.strictEqual(View.firstLink(t), url);
+        assert.deepStrictEqual(plain(View.matrixTarget(t.url)), {room: "!mail/room:test", messageId: "$reply+/="});
+    }
+    assert.strictEqual(View.firstLink({url: "file:///etc/passwd", summary: "see www.example.org"}), "https://www.example.org");
+    assert.strictEqual(View.firstLink({url: "javascript:alert(1)", summary: ""}), "");
+    assert.strictEqual(View.firstLink({url: "https://a.example\nbad", summary: ""}), "");
+});
+
+test("view: Matrix room and message links in text keep their exact ids", () => {
+    const target = text => plain(View.matrixTarget(View.firstLink({summary: "see", description: text})));
+    assert.deepStrictEqual(target("(https://matrix.to/#/%21MyRoom%3Aexample.org/%24Msg?via=example.org)."),
+        {room: "!MyRoom:example.org", messageId: "$Msg"});
+    assert.deepStrictEqual(target("https://matrix.to/#/#room:server"), {room: "#room:server", messageId: ""});
+    assert.deepStrictEqual(target("https://app.element.io/#/room/!opaque/$event"), {room: "!opaque", messageId: "$event"});
+    for (const url of ["https://matrix.to/#/@user:server", "https://matrix.to/#/!room:server/not-an-event",
+        "https://matrix.to.evil/#/!room:server", "https://matrix.to@evil/#/!room:server",
+        "https://matrix.to/#/!room:server/$bad%ZZ", "https://matrix.to/#/!room:server/$a%0Ab",
+        "https://matrix.to/#/!room:server/$a/b", "https://example.com/#/room/!room:server"])
+        assert.strictEqual(View.matrixTarget(url), null, url);
+});
+
 test("view: only links become markup, the rest is escaped", () => {
     const s = "<b> & https://a.example/?x=1&y=2\n  end";
     assert.strictEqual(View.linkMarkup(s, View.links(s)), '&lt;b&gt; &amp; <a href="0">https://a.example/?x=1&amp;y=2</a><br>&nbsp; end');

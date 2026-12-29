@@ -92,9 +92,20 @@ PluginComponent {
     //
     // returnQuery is the launcher query Chat Runner opened it from ("c ada"),
     // which Tab goes back to; anything else opening it leaves it out.
-    function openChatPopout(provider, chatId, returnQuery) {
+    function openChatPopout(provider, chatId, returnQuery, messageId) {
         popout.returnQuery = returnQuery || "";
-        popout.openResolved(provider, chatId);
+        popout.openResolved(provider, chatId, messageId);
+    }
+
+    // A link from another plugin can name an existing conversation by id
+    // or handle. Never start a conversation or join a room from a link.
+    function openChatLink(provider, address, messageId, fallback) {
+        chatCore.resolveLink(provider, address, chatId => {
+            if (chatId)
+                root.openChatPopout(provider, chatId, "", messageId);
+            else
+                fallback();
+        });
     }
 
     function openChatQuery(query) {

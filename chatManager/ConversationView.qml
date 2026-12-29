@@ -52,10 +52,6 @@ FocusScope {
     // while it is up, and Escape closes it.
     property bool searching: false
 
-    // The search result to select once the page around it has loaded, when
-    // it was too far back to page to: { key, id }, or null. See jumpToHit.
-    property var _selectOnLoad: null
-
     // Whether the window or popout this is in is the one on screen. Handed
     // down to the composer, which keeps each conversation's draft and so has
     // to know when it stops being the one being typed into.
@@ -232,9 +228,19 @@ FocusScope {
     Component.onCompleted: {
         root._syncRows();
         if (root.chatCore.messages.length > 0)
-            root.pinView(root.chatCore.firstUnreadIndex);
+            root.placeOnOpen();
         else
             root._awaitingUnread = root.chatCore.hasActiveChat;
+    }
+
+    // The popout can finish loading either side of the first history page.
+    // A link or search result selects the exact message in both cases.
+    function placeOnOpen() {
+        const found = root.chatCore.indexOfMessage(root.chatCore.openMessageId);
+        if (found >= 0)
+            root.select(found, ListView.Center);
+        else
+            root.pinView(root.chatCore.firstUnreadIndex);
     }
 
     // takeFocus is the way in from outside: a conversation being opened, a
@@ -745,11 +751,7 @@ FocusScope {
             // Its moment is on screen and it is not: deleted since.
             if (reached)
                 return;
-            root._selectOnLoad = {
-                "key": provider + " " + chatId,
-                "id": hit.id
-            };
-            root.chatCore.openChatAt(provider, chatId, hit.ts || 0);
+            root.chatCore.openChatAt(provider, chatId, hit.ts || 0, hit.id);
         });
     }
 
@@ -780,10 +782,8 @@ FocusScope {
 
             // A search belongs to the conversation it was typed in. Opening
             // the same one again -- a result too far back, on its own page --
-            // keeps it, and what it is waiting to select.
+            // keeps it.
             const key = provider + " " + chatId;
-            if (root._selectOnLoad && root._selectOnLoad.key !== key)
-                root._selectOnLoad = null;
             if (findBar.chatKey !== key) {
                 root.searching = false;
                 findBar.reset();
@@ -831,21 +831,7 @@ FocusScope {
 
             if (root._awaitingUnread && root.chatCore.messages.length > 0) {
                 root._awaitingUnread = false;
-
-                // A search result that had to be opened on a page of its own.
-                const pending = root._selectOnLoad;
-                root._selectOnLoad = null;
-                const key = root.chatCore.activeProvider + " " + root.chatCore.activeChatId;
-                const found = pending && pending.key === key ? root.chatCore.indexOfMessage(pending.id) : -1;
-                if (found >= 0) {
-                    root.select(found, ListView.Center);
-                    return;
-                }
-
-                // Beginning, so the divider is the first thing on screen and
-                // the unread messages read downwards from it. Nothing unread
-                // means the newest message, as ever.
-                root.pinView(root.chatCore.firstUnreadIndex);
+                root.placeOnOpen();
                 return;
             }
 

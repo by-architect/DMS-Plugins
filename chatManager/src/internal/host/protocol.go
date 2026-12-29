@@ -133,6 +133,10 @@ const (
 	// opened short of its beginning offers to page further back.
 	CapHistory = "history"
 
+	// CapHistoryContext also accepts a messageId in place of before, to
+	// fetch a linked message missing from the local store.
+	CapHistoryContext = "historyContext"
+
 	// CapReactions, CapEdit, CapTyping, CapStartChat and CapMute say the
 	// matching method above is implemented; reactions, edits and typing are
 	// also what the provider reports.

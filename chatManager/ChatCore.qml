@@ -218,14 +218,15 @@ Item {
     property real unreadMarkTs: 0
 
     // The conversation whose opening page is still on its way, as
-    // "<provider> <chatId>", and whether that open wants an unread mark at all.
+    // "<provider> <chatId>", and the message to select if a link named one.
     //
     // The page answers with the read position it was fetched at, and marking
     // the conversation read waits for that answer -- so the position is always
     // the one from before this open, however long the page takes and whichever
     // load ends up fetching it.
     property string _openPending: ""
-    property bool _openAtUnread: false
+    property string openMessageId: ""
+    property int _openSerial: 0
 
     // The first message the user had not seen when they opened this
     // conversation, or -1. Where the view lands, and where the divider goes.
@@ -325,20 +326,44 @@ Item {
         root.refreshTags();
     }
 
-    function openChat(provider, chatId) {
+    // Ask the manager even for rooms outside the recent list. Name and
+    // partial matches are useful to a person searching, never to a link.
+    function resolveLink(provider, address, onDone) {
+        if (!available) {
+            onDone("");
+            return;
+        }
+        root.link.sendRequest("chat.resolve", {"query": address}, response => {
+            const matches = (response.result?.candidates || []).filter(c =>
+                c.provider === provider && (c.chatId === address || (c.handles || []).includes(address)));
+            onDone(matches.length === 1 ? matches[0].chatId : "");
+        });
+    }
+
+    // Looking up a link may wait on the provider. Another open, even in
+    // the same room, starts immediately and ignores the old reply.
+    function _beginOpen(messageId) {
+        root._openSerial++;
+        root.openMessageId = messageId || "";
+        root.loadingHistory = false;
+        root._refreshQueued = false;
+        root._loadWaiters = [];
+    }
+
+    function openChat(provider, chatId, messageId) {
         if (!provider || !chatId)
             return;
 
+        root._beginOpen(messageId);
         // A first guess only, from the cached conversation list: nothing is
         // subscribed while the window is closed, so a conversation opened from
         // the launcher is read out of a list that may be hours old and will
         // happily report nothing waiting. _settleOpen replaces this with the
         // read position the page itself answers with.
         const entry = root.chatByKey(provider, chatId);
-        root.unreadMarkTs = entry && (entry.unread || 0) > 0 ? (entry.readUpTo || 0) : 0;
+        root.unreadMarkTs = !messageId && entry && (entry.unread || 0) > 0 ? (entry.readUpTo || 0) : 0;
 
         root._openPending = provider + " " + chatId;
-        root._openAtUnread = true;
 
         // Whatever we were typing elsewhere is not being typed any more.
         if (provider !== root._typingProvider || chatId !== root._typingChatId)
@@ -365,10 +390,11 @@ Item {
     //
     // Loads the page ending just after the target rather than the newest page,
     // so the message the user picked is actually on screen.
-    function openChatAt(provider, chatId, ts) {
+    function openChatAt(provider, chatId, ts, messageId) {
         if (!provider || !chatId)
             return;
 
+        root._beginOpen(messageId);
         // Jumping to a search result is a deliberate destination, so no unread
         // mark: the view belongs at the message that was picked, and nothing
         // here waits for a read position it is not going to use.
@@ -393,6 +419,7 @@ Item {
     }
 
     function closeChat() {
+        root._beginOpen("");
         root.stopTyping();
         root.activeProvider = "";
         root.activeChatId = "";
@@ -483,27 +510,22 @@ Item {
                 limit = Math.min(500, Math.max(limit, unread + 20));
         }
 
+        const serial = root._openSerial;
+        const messageId = !before && root._openPending ? root.openMessageId : "";
         root.link.sendRequest("chat.history", {
             "provider": provider,
             "chatId": chatId,
+            "messageId": messageId,
             "before": before || 0,
             "limit": limit
         }, response => {
+            if (serial !== root._openSerial)
+                return;
             root.loadingHistory = false;
 
-            // The user may have moved on while this was in flight. Whatever is
-            // on screen now asked for a page of its own and was turned away,
-            // because this one was still running -- so ask again on its behalf,
-            // rather than leaving it empty until some state push comes along.
-            if (provider !== root.activeProvider || chatId !== root.activeChatId) {
-                root._refreshQueued = false;
-                if (root.hasActiveChat && root.messages.length === 0)
-                    root.loadHistory(0);
-                if (onDone)
-                    onDone();
-                root._wakeLoadWaiters();
-                return;
-            }
+            const page = response.result?.messages || [];
+            if (messageId && !page.some(msg => msg.id === messageId))
+                ToastService.showError(I18n.tr("The linked message is unavailable"));
 
             if (response.error) {
                 root.log.warn("failed to load history:", response.error);
@@ -522,7 +544,6 @@ Item {
             // reacts to them: the view reads it to decide where to land.
             root._settleOpen(provider, chatId, before, response.result);
 
-            const page = response.result?.messages || [];
             const pageHasMore = response.result?.hasMore === true;
 
             if (before) {
@@ -728,7 +749,7 @@ Item {
         root._openPending = "";
 
         const readUpTo = result ? result.readUpTo : undefined;
-        if (root._openAtUnread && readUpTo !== undefined)
+        if (!root.openMessageId && readUpTo !== undefined)
             root.unreadMarkTs = (result.unread || 0) > 0 ? readUpTo : 0;
 
         root.markRead();

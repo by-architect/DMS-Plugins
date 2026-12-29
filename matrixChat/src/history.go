@@ -78,13 +78,13 @@ type historyClient interface {
 
 // ---------------------------------------------------------------- on request
 
-// handleHistory fetches messages older than before, sends them, and answers
-// whether there is more before those.
+// handleHistory fetches a page before a time or around a linked message.
 func (b *bridge) handleHistory(ctx context.Context, c call) {
 	var params struct {
-		ChatID string `json:"chatId"`
-		Before int64  `json:"before"`
-		Limit  int    `json:"limit"`
+		ChatID    string `json:"chatId"`
+		MessageID string `json:"messageId"`
+		Before    int64  `json:"before"`
+		Limit     int    `json:"limit"`
 	}
 	_ = json.Unmarshal(c.Params, &params)
 	if params.ChatID == "" {
@@ -95,7 +95,7 @@ func (b *bridge) handleHistory(ctx context.Context, c call) {
 	// The beginning, once reached, is the answer whether or not the homeserver
 	// can be asked right now.
 	roomID := id.RoomID(params.ChatID)
-	if b.historyEnded(roomID) {
+	if params.MessageID == "" && b.historyEnded(roomID) {
 		ok(c.ID, map[string]any{"hasMore": false})
 		return
 	}
@@ -118,6 +118,15 @@ func (b *bridge) handleHistory(ctx context.Context, c call) {
 	ctx, cancel := context.WithTimeout(ctx, historyBudget)
 	defer cancel()
 
+	if params.MessageID != "" {
+		if err := b.messageContext(ctx, client, roomID, id.EventID(params.MessageID)); err != nil {
+			fail(c.ID, "history_failed", "%s", serverMessage(err, "could not load the linked message"))
+			return
+		}
+		ok(c.ID, nil)
+		return
+	}
+
 	more, err := b.backfill(ctx, client, roomID, before, limit)
 	b.persistRooms()
 	if err != nil {
@@ -125,6 +134,29 @@ func (b *bridge) handleHistory(ctx context.Context, c call) {
 		return
 	}
 	ok(c.ID, map[string]any{"hasMore": more})
+}
+
+// A permalink can predate this device. Use the normal decryption and
+// backfill path without moving the cursor used when scrolling up.
+func (b *bridge) messageContext(ctx context.Context, client historyClient, roomID id.RoomID, eventID id.EventID) error {
+	around, err := client.Context(ctx, roomID, eventID, historyFilter, historyPageSize)
+	if err != nil {
+		return err
+	}
+	if around == nil || around.Event == nil || around.Event.ID != eventID ||
+		(around.Event.RoomID != "" && around.Event.RoomID != roomID) {
+		return errors.New("linked message missing from room")
+	}
+	events := []*event.Event{around.Event}
+	for _, page := range [][]*event.Event{around.EventsBefore, around.EventsAfter} {
+		for _, evt := range page {
+			if evt != nil && (evt.RoomID == "" || evt.RoomID == roomID) {
+				events = append(events, evt)
+			}
+		}
+	}
+	b.deliverHistory(ctx, roomID, events, around.State, true)
+	return nil
 }
 
 // backfill pages back through a room from before until it has found limit

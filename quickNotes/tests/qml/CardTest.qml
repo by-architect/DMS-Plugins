@@ -616,6 +616,22 @@ Item {
             compare(svc.opened.join(), "https://example.com");
         }
 
+        function test_mail_button_and_ctrl_o_use_the_task_url() {
+            const link = "https://matrix.to/#/!mail:test/$reply";
+            svc.tasks = [Object.assign({}, task("gamma"), {url: link, description: "https://example.com"})];
+            const list = findChild(card, "taskList");
+            tryVerify(() => list.itemAtIndex(0)?.firstLink === link);
+            const button = findChild(list.itemAtIndex(0), "openLink");
+            verify(button.visible);
+            button.clicked();
+            ctrl(Qt.Key_O);
+            compare(svc.opened.join(), link + "," + link);
+            const notes = findChild(list.itemAtIndex(0), "taskNotes");
+            tryVerify(() => notes.linkAt(10, notes.height / 2) !== "");
+            mouseClick(notes, 10, notes.height / 2);
+            compare(svc.opened[2], "https://example.com");
+        }
+
         function test_opening_a_link_keeps_an_edit() {
             svc.add("https://example.com");
             ctrl(Qt.Key_E);

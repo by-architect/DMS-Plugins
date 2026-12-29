@@ -93,7 +93,7 @@ task. With none highlighted, Ctrl+E, Ctrl+O and Ctrl+Shift+C take the newest.
 | `Ctrl+E` | edit the selected task — with nothing selected, the newest: its title, and its notes on the lines after, go into the field, and whatever was typed there waits |
 | `Enter`, while editing | save the change (left blank, or unchanged, nothing changes) and give the field back what was in it |
 | `Esc`, while editing | leave the task as it was |
-| `Ctrl+O` | open the first link in the selected task and close the window |
+| `Ctrl+O` | open the selected task's saved link or its first link in the text |
 | `Ctrl+Shift+C` | copy the selected task — with nothing selected, the newest: its title, and its notes on the lines after |
 | `Ctrl+W` / `Ctrl+U` | delete the word before the cursor / everything in the field (`Ctrl+Z` puts either back) |
 | `Ctrl+Delete` | delete the selected task (with nothing selected, it is the field's own delete-next-word) |
@@ -106,11 +106,19 @@ deletes it, and clicking a task selects it.
 
 ## Links
 
-Web links in a task's title and notes are clickable (`http`, `https`, and
-addresses starting with `www.`). A task with a link also has an open button on
-the right, which opens the first one, as `Ctrl+O` does. The window closes so you
-can see the page. While you are editing a task it stays open, so the edit isn't
-lost. Links open with `xdg-open`.
+The open button and `Ctrl+O` use the task's saved web address (the calendar
+`URL` field). Without one, they use the first link in the title or notes.
+Click any individual link in the text to open that one instead. Quick Notes
+closes unless you're editing a task.
+
+Links from `matrix.to` and `app.element.io` open existing Matrix rooms in
+Chats. A message link selects that message, so a mail task opens the email
+even when its body contains other links. Chats can fetch older messages
+from Matrix. If the message is unavailable, the room stays open with a notice.
+
+Other web addresses, including `www.` links, open with `xdg-open`. The same
+applies when Chats is unavailable or the room is unknown. Following a link
+never joins a room automatically.
 
 ## Nothing waits on the network
 

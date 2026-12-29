@@ -101,11 +101,11 @@ DankModal {
         });
     }
 
-    function openResolved(provider, chatId) {
+    function openResolved(provider, chatId, messageId) {
         chatPopout.candidates = [];
         chatPopout.resolveError = "";
         showPopout();
-        Qt.callLater(() => chatPopout.chatCore.openChat(provider, chatId));
+        Qt.callLater(() => chatPopout.chatCore.openChat(provider, chatId, messageId));
     }
 
     function showPopout() {
