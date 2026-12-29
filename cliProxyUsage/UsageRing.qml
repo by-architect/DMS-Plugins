@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.DCommon.Widgets
+import "usage.js" as Usage
 
 Canvas {
     id: ring
@@ -8,6 +9,7 @@ Canvas {
     required property var reading
     property var pace: null
     property bool showText: false
+    readonly property bool remaining: UsageService.showRemaining
     readonly property color accent: !reading ? Theme.surfaceVariantText
         : reading.used > 80 ? Theme.error : reading.used > 50 ? Theme.tempWarning : Theme.primary
     readonly property color track: Theme.surfaceVariant
@@ -15,6 +17,7 @@ Canvas {
 
     height: width
     onReadingChanged: requestPaint()
+    onRemainingChanged: requestPaint()
     onPaceChanged: requestPaint()
     onWidthChanged: requestPaint()
     onTrackChanged: requestPaint()
@@ -34,16 +37,18 @@ Canvas {
         ctx.stroke();
         if (!reading)
             return;
-        if (reading.used > 0) {
+        const used = Math.min(1, reading.used / 100);
+        const fill = remaining ? 1 - used : used;
+        if (fill > 0) {
             ctx.strokeStyle = accent;
             ctx.lineCap = "round";
             ctx.beginPath();
-            ctx.arc(center, center, radius, start, start + Math.PI * 2 * Math.min(1, reading.used / 100));
+            ctx.arc(center, center, radius, start, start + Math.PI * 2 * fill);
             ctx.stroke();
         }
         if (pace) {
             ctx.translate(center, center);
-            ctx.rotate(start + pace.elapsed * 2 * Math.PI);
+            ctx.rotate(start + (remaining ? 1 - pace.elapsed : pace.elapsed) * 2 * Math.PI);
             ctx.strokeStyle = marker;
             ctx.lineWidth = 2;
             ctx.beginPath();
@@ -58,6 +63,6 @@ Canvas {
         anchors.centerIn: parent
         font.pixelSize: Math.round(ring.width * 0.21)
         color: Theme.surfaceText
-        text: ring.reading ? Math.round(ring.reading.used) + "%" : "—"
+        text: ring.reading ? Usage.percent(ring.reading, ring.remaining) + "%" : "—"
     }
 }

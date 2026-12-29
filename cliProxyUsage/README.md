@@ -1,8 +1,9 @@
 # CLIProxyAPI Usage
 
 A DankMaterialShell bar widget for Claude and Codex accounts on CLIProxyAPI v8.
-The ring shows the percentage used. An up arrow means usage is at least five
-percentage points ahead of the time elapsed in that window.
+The ring shows the percentage left, matching the management panel. Click it
+to see both amounts. For example, 38% used means 62% left. Turn off **Show
+remaining quota** to show usage on the bar instead.
 
 ## Setup
 
@@ -34,9 +35,9 @@ add it under **Settings → DankBar**. Your existing password file can stay in p
 ## Reading the widget
 
 - Click the ring to see the account, reset countdowns and recent activity.
-- Each account tab shows five-hour usage when available. If that limit is missing or has expired, the tab and bar show weekly usage marked **7d**.
+- Each account tab shows the five-hour quota when available. If that limit is missing or has expired, the tab and bar show the weekly quota marked **7d**.
 - **Auto** follows the account with the highest five-hour usage. When no five-hour limit is active, it follows the highest weekly usage. Select a tab to keep a specific account on the bar. Accounts from the same provider show the end of their account index.
-- The tick on each ring marks the time elapsed. Turn off **Show usage pace** to hide the ticks and pace labels.
+- The tick marks the share of time left, or time elapsed in usage mode. An arrow appears when usage is at least five percentage points ahead of elapsed time. It points down for quota left and up for quota used. Turn off **Show usage pace** to hide the ticks, arrows and pace labels.
 - Hover over a bar to see successful and failed requests in that interval. Model rows show the last subscription quota seen on a request to each model. These percentages can share a limit.
 - Right-click the pill or use the refresh button to check immediately. Automatic checks run every two minutes by default and pause after an access denial. Refresh after correcting the password.
 

@@ -47,7 +47,7 @@ const weeklyCodex = {
 };
 const a = usage.account(claude);
 const b = usage.account(codex);
-assert.equal(usage.pace(a.windows[0], now).label, "6% over pace");
+assert.equal(usage.pace(a.windows[0], now).label, "6 points over pace");
 assert.equal(a.windows[1].used, 0);
 assert.equal(usage.duration(1581), "1d 2h 21m");
 assert.equal(b.windows[0].reset, now + 1800000);
@@ -68,6 +68,25 @@ const emptySlot = usage.account({provider: "codex", quota: {signals: {
 assert.equal(emptySlot.windows.length, 1);
 assert.equal(usage.primary(emptySlot, now).used, 42);
 assert.equal(usage.windows("codex", weeklyCodex.quota)[0].used, 2);
+
+// The management panel reports what remains. The header and pace use
+// consumption. The same week must give both readings and the same reset.
+const checked = Date.parse("2026-12-29T17:36:00+03:00");
+const resets = Date.parse("2027-01-05T12:45:00+03:00");
+const window = usage.windows("codex", {observed_at: new Date(checked).toISOString(), signals: {
+    ...weeklyCodex.quota.signals,
+    "X-Codex-Primary-Used-Percent": "38",
+    "X-Codex-Primary-Reset-At": String(resets / 1000)
+}})[0];
+assert.equal(usage.amount(window, true), "62% left");
+assert.equal(usage.amount(window, false), "38% used");
+assert.equal(usage.duration((window.reset - checked) / 60000), "6d 19h 9m");
+assert.equal(usage.pace(window, checked).label, "35 points over pace");
+assert.equal(usage.amount(a.windows[0], true), "44% left");
+for (const used of [0, 37.5, 99.9, 100, 101]) {
+    assert.equal(usage.percent({used}, true) + usage.percent({used}, false), 100);
+    assert.ok(usage.percent({used}, true) >= 0);
+}
 
 // Zero usage is valid. Switch only when the five-hour limit is absent or expires.
 const unused = usage.account({provider: "claude", quota: {signals: {

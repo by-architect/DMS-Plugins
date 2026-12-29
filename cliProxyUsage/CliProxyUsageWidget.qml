@@ -16,13 +16,15 @@ PluginComponent {
     readonly property var reading: UsageService.primary
     readonly property string period: reading ? Usage.duration(reading.minutes) : ""
     readonly property bool over: UsageService.showPacing && !!Usage.pace(reading, UsageService.now)?.over
+    readonly property bool remaining: UsageService.showRemaining
     readonly property string value: !reading ? (UsageService.busy ? "…" : "—")
-        : Math.round(reading.used) + "%" + (over ? " ↑" : "")
+        : Usage.percent(reading, remaining) + "%" + (over ? (remaining ? " ↓" : " ↑") : "")
 
     component PillText: StyledText {
         property string separator: " "
         text: (root.period === "7d" ? root.period + separator : "")
             + root.value + (UsageService.error ? " !" : "")
+            + (root.reading ? separator + (root.remaining ? "left" : "used") : "")
         color: UsageService.error ? Theme.error : root.over ? Theme.tempWarning : Theme.widgetTextColor
         font.pixelSize: root.textSize
     }

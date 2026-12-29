@@ -30,6 +30,13 @@ PluginSettings {
     }
 
     ToggleSetting {
+        settingKey: "showRemaining"
+        label: "Show remaining quota"
+        description: "Match the management panel on the bar, rings and account tabs. Turn off to track usage instead."
+        defaultValue: true
+    }
+
+    ToggleSetting {
         settingKey: "showPacing"
         label: "Show usage pace"
         description: "Compare usage with the time elapsed in each quota window."

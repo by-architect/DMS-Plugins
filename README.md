@@ -645,10 +645,10 @@ is always refused.
 
 ## cliProxyUsage
 
-The bar shows the percentage of the current Claude or Codex quota used.
-Click it to choose an account, see when its limits reset, compare usage with
-the time elapsed, and check recent requests and failures. The widget reads
-the quota observations CLIProxyAPI collects as it handles requests.
+The bar shows how much Claude or Codex quota is left. Switch to usage in the
+widget settings. Click the bar to see both numbers, choose an account, check
+when its limits reset and compare usage with the time elapsed. The widget
+reads the quota observations CLIProxyAPI collects as it handles requests.
 
 → [cliProxyUsage/README.md](cliProxyUsage/README.md)
 

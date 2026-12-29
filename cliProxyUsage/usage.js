@@ -115,11 +115,22 @@ function duration(minutes) {
     return parts.join(" ");
 }
 
+// The management panel rounds the remaining share. Keep both labels
+// complementary even when a provider reports a fraction of a percent.
+function percent(w, remaining) {
+    const left = Math.round(100 - Math.min(100, w.used));
+    return remaining ? left : 100 - left;
+}
+
+function amount(w, remaining) {
+    return percent(w, remaining) + (remaining ? "% left" : "% used");
+}
+
 function pace(w, now) {
     if (!w || !w.reset || !live(w, now))
         return null;
     const elapsed = Math.max(0, 1 - (w.reset - now) / (w.minutes * 60000));
     const delta = Math.round(w.used - elapsed * 100);
     return { elapsed, over: delta >= 5,
-        label: Math.abs(delta) < 5 ? "On pace" : Math.abs(delta) + "% " + (delta > 0 ? "over" : "under") + " pace" };
+        label: Math.abs(delta) < 5 ? "On pace" : Math.abs(delta) + " points " + (delta > 0 ? "over" : "under") + " pace" };
 }

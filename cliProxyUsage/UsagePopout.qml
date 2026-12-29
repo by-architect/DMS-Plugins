@@ -8,6 +8,7 @@ PopoutComponent {
     id: popout
 
     readonly property var account: UsageService.selected
+    readonly property bool remaining: UsageService.showRemaining
     readonly property real now: UsageService.now
     readonly property var readings: account?.windows.filter(w => Usage.live(w, now)) ?? []
     readonly property var models: (account?.models ?? []).filter(m => m.windows.some(w => Usage.live(w, now)))
@@ -92,7 +93,7 @@ PopoutComponent {
                             id: title
                             anchors.centerIn: parent
                             text: !tab.modelData ? "Auto" : popout.accountName(tab.modelData)
-                                + (tab.reading ? " · " + Usage.duration(tab.reading.minutes) + " " + Math.round(tab.reading.used) + "%" : "")
+                                + (tab.reading ? " · " + Usage.duration(tab.reading.minutes) + " " + Usage.amount(tab.reading, popout.remaining) : "")
                             color: tab.chosen ? Theme.primaryText : Theme.surfaceText
                         }
                         MouseArea {
@@ -135,10 +136,15 @@ PopoutComponent {
                         id: info
                         anchors.left: ring.right
                         anchors.leftMargin: Theme.spacingM
+                        anchors.right: parent.right
+                        anchors.rightMargin: Theme.spacingS
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: Theme.spacingXS
                         StyledText {
-                            text: Usage.duration(ring.reading.minutes) + " window  ·  " + Math.round(ring.reading.used) + "% used"
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            text: Usage.duration(ring.reading.minutes) + "  ·  " + Usage.amount(ring.reading, popout.remaining)
+                                + "  ·  " + Usage.amount(ring.reading, !popout.remaining)
                             font.pixelSize: Theme.fontSizeMedium
                             color: Theme.surfaceText
                         }
@@ -263,7 +269,7 @@ PopoutComponent {
                                 anchors.right: parent.right
                                 color: Theme.primary
                                 text: modelRow.modelData.windows.filter(w => Usage.live(w, popout.now))
-                                    .map(w => Usage.duration(w.minutes) + " " + Math.round(w.used) + "%").join("  ·  ")
+                                    .map(w => Usage.duration(w.minutes) + " " + Usage.amount(w, popout.remaining)).join("  ·  ")
                             }
                         }
                     }

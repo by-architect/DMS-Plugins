@@ -16,6 +16,7 @@ Singleton {
     property string server
     property string keyFile
     property int refreshMinutes: 2
+    property bool showRemaining: true
     property bool showPacing: true
     property string error: ""
     property bool denied: false
@@ -36,6 +37,7 @@ Singleton {
         const url = settings("server", Usage.defaultServer).trim();
         const path = settings("keyFile", Usage.defaultKeyFile).trim();
         refreshMinutes = Math.max(1, Math.min(15, Number(settings("refreshMinutes", 2)) || 2));
+        showRemaining = settings("showRemaining", true) !== false;
         showPacing = settings("showPacing", true) !== false;
         if (server === url && keyFile === path)
             return;
