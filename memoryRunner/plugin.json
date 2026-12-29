@@ -1,0 +1,14 @@
+{
+    "id": "memoryRunner",
+    "name": "Memory Runner",
+    "description": "Type 'mem ' to list processes using the most memory or 'mem <name>' to filter them. Uses Process Runner for process details and actions.",
+    "version": "1.0.0",
+    "author": "neo",
+    "type": "launcher",
+    "capabilities": ["launcher", "command-execution"],
+    "component": "./MemoryRunnerLauncher.qml",
+    "settings": "./MemoryRunnerSettings.qml",
+    "trigger": "mem ",
+    "icon": "memory",
+    "permissions": ["settings_read", "settings_write", "process"]
+}

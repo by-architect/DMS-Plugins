@@ -2,7 +2,7 @@
 
 Plugins for [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell).
 
-Twenty-seven plugins in six shapes: **launcher** plugins that answer a trigger word
+The twenty-eight plugins include **launcher** plugins that answer a trigger word
 you type into the launcher, **panels** that open fullscreen over the shell on a
 keybind, **bar widgets** that live in the bar and open a popout under themselves,
 the **chat manager** that is the chat system itself, **chat providers** that
@@ -19,6 +19,7 @@ piece of shell chrome.
 | [musicRunner](musicRunner/) | launcher | `mpd <query>` | `mpc` |
 | [nixSearch](nixSearch/) | launcher | `nix <query>` | `nix` (flakes) |
 | [processRunner](processRunner/) | launcher | `kill <name>` | `ps`, a standalone `kill` |
+| [memoryRunner](memoryRunner/) | launcher | `mem <name>` | processRunner |
 | [chatRunner](chatRunner/) | launcher | `c <name/number>` | chatManager and a chat provider |
 | [callRunner](callRunner/) | launcher | `call <name/number>` | sshManager, `ssh`; root on the phone; `adb` as a fallback |
 | [screenCatcher](screenCatcher/) | panel + bar widget | keybind / IPC | `grim`, `slurp`, `wf-recorder` |
@@ -133,7 +134,7 @@ configurable in that plugin's settings.
 DMS also asks launcher plugins for results on plain searches typed without a
 trigger, unless a plugin is switched off under **Settings → Launcher → Plugin
 visibility**. Switch off the ones that do real work per query — nixSearch,
-tmuxRunner's SSH probes, processRunner — to keep them behind their trigger.
+tmuxRunner's SSH probes, processRunner and memoryRunner — to keep them behind their trigger.
 
 Right-click (or the action panel) on any result shows its full action list;
 `Enter` runs the first one.
@@ -276,6 +277,15 @@ different command line — the process listed has gone and its PID was handed
 on — and killing the quickshell running the launcher is always refused.
 
 → [processRunner/README.md](processRunner/README.md)
+
+## memoryRunner — `mem <name>`
+
+Type `mem ` to see the processes using the most memory, or `mem browser` to
+filter by name or command line. Each result shows its memory use first.
+Enable Process Runner too. The two launchers share the same list, actions
+and checks before stopping a process.
+
+→ [memoryRunner/README.md](memoryRunner/README.md)
 
 ## chatRunner — `c <name, number or address>`
 

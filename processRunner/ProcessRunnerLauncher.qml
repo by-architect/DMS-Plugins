@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.Common
 import qs.Services
+import "processes.js" as Processes
 
 // Launcher provider backed by `ps`. The process list doesn't depend on what's
 // typed - it's the same table every time, filtered locally - so this polls
@@ -72,6 +73,16 @@ Item {
     // ---------------------------------------------------------------- launcher
 
     function getItems(query) {
+        return _items(query, false, maxResults);
+    }
+
+    // Memory Runner has its own trigger but reads the same snapshot and
+    // sends every action back here for the same checks.
+    function getMemoryItems(query, limit) {
+        return _items(query, true, limit);
+    }
+
+    function _items(query, byMemory, limit) {
         _maybePoll();
 
         if (_fetchError)
@@ -80,18 +91,12 @@ Item {
         if (!_everFetched)
             return [_statusItem("hourglass_empty", "Loading processes…", "")];
 
-        // Filtering is plain local array work over an already CPU-sorted
-        // list, not a new subprocess per keystroke - unlike nixSearch or
-        // musicRunner, there's no cost here to searching on every character,
-        // so there's no minimum-length gate.
-        const q = (query || "").trim().toLowerCase();
-        const filtered = q.length === 0 ? _processes : _processes.filter(p => p.display.toLowerCase().includes(q) || p.args.toLowerCase().includes(q));
-        const shown = filtered.slice(0, Math.max(1, maxResults));
+        const shown = Processes.results(_processes, query, byMemory, limit);
 
         if (shown.length === 0)
             return [_statusItem("search_off", "No processes match \"" + (query || "").trim() + "\"", "")];
 
-        return shown.map((p, i) => _toItem(p, 9000 - i));
+        return shown.map((p, i) => _toItem(p, 9000 - i, byMemory));
     }
 
     function executeItem(item) {
@@ -155,11 +160,11 @@ Item {
         if (_everFetched && (now - _lastFetchAt) < _pollIntervalMs)
             return;
 
-        pollWorker.run([psBin, "-eo", "pid=,user=,pcpu=,pmem=,args=", "--sort=-pcpu", "ww"], (out, err, code) => {
+        pollWorker.run(Processes.command(psBin), (out, err, code) => {
             _everFetched = true;
             _lastFetchAt = Date.now();
             if (code === 0) {
-                _processes = _parseProcesses(out);
+                _processes = Processes.parse(out, psBin);
                 _fetchError = "";
             } else if (code === -1) {
                 // The worker's own timeout - also what a ps binary that
@@ -172,64 +177,6 @@ Item {
             }
             _notify();
         });
-    }
-
-    // pid/user/%cpu/%mem are always single tokens; args is whatever's left,
-    // captured as one greedy remainder rather than split on whitespace,
-    // since a process can title itself with spaces in ways that would
-    // otherwise misalign the columns (tmux's own server does exactly this -
-    // its `comm` reads "tmux: server", live-verified on this machine, which
-    // is why comm isn't requested from ps at all here - args alone already
-    // covers the kernel-thread bracket fallback ("[kworker/...]") natively).
-    readonly property var _lineRe: /^(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+([\s\S]*)$/
-
-    function _parseProcesses(text) {
-        if (!text || text.trim().length === 0)
-            return [];
-
-        const selfName = _basename(psBin);
-        const out = [];
-        for (const line of text.split("\n")) {
-            const trimmed = line.trim();
-            if (trimmed.length === 0)
-                continue;
-            const m = trimmed.match(_lineRe);
-            if (!m)
-                continue;
-
-            const args = m[5] || "";
-            const display = _displayName(args);
-            // Every poll re-runs `ps` itself, and that invocation always
-            // shows up measuring its own brief CPU spike - without this it
-            // would misleadingly sit at or near the top of every single
-            // refresh.
-            if (display === selfName)
-                continue;
-
-            out.push({
-                pid: m[1],
-                user: m[2],
-                pcpu: parseFloat(m[3]) || 0,
-                pmem: parseFloat(m[4]) || 0,
-                args: args,
-                display: display
-            });
-        }
-        return out;
-    }
-
-    function _displayName(args) {
-        if (!args)
-            return "(unknown)";
-        if (args.startsWith("["))
-            return args;
-        const first = args.split(/\s+/)[0] || "";
-        return _basename(first) || "(unknown)";
-    }
-
-    function _basename(p) {
-        const slash = p.lastIndexOf("/");
-        return slash >= 0 ? p.substring(slash + 1) : p;
     }
 
     function _firstErrorLine(text) {
@@ -256,12 +203,15 @@ Item {
 
     // --------------------------------------------------------------- items
 
-    function _toItem(p, preScored) {
+    function _toItem(p, preScored, byMemory) {
+        const cpu = p.pcpu.toFixed(1) + "% CPU";
+        const mem = p.pmem.toFixed(1) + "% MEM";
         return {
-            id: "proc:" + p.pid,
+            id: (byMemory ? "mem:" : "proc:") + p.pid,
             name: p.display,
-            icon: p.pcpu >= hotCpuThreshold ? "material:local_fire_department" : "material:memory",
-            comment: p.user + " · " + p.pcpu.toFixed(1) + "% CPU · " + p.pmem.toFixed(1) + "% MEM · PID " + p.pid,
+            icon: !byMemory && p.pcpu >= hotCpuThreshold ? "material:local_fire_department" : "material:memory",
+            comment: (byMemory ? Processes.memorySize(p.rss) + " · " + mem + " · " + cpu + " · " + p.user
+                               : p.user + " · " + cpu + " · " + mem) + " · PID " + p.pid,
             action: "primary",
             categories: ["Processes"],
             _preScored: preScored,
@@ -316,7 +266,7 @@ Item {
             // was picked, so it's left alone. Without this the reuse case
             // the re-check exists for would sail straight through to kill.
             if (current !== entry.args) {
-                _toastError("Not killed", "PID " + entry.pid + " now belongs to " + _displayName(current) + ", not " + entry.display + " - the list was out of date and has been refreshed.");
+                _toastError("Not killed", "PID " + entry.pid + " now belongs to " + Processes.displayName(current) + ". The list has been refreshed.");
                 _refreshAfterKill();
                 return;
             }

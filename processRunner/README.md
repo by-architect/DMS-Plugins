@@ -4,6 +4,9 @@ A DankMaterialShell launcher plugin. Type `kill <name>` to find a running
 process and kill it, or just `kill` to see the heaviest processes on the
 system right now, sorted by CPU usage.
 
+For the same actions ordered by memory use, enable
+[Memory Runner](../memoryRunner/) and type `mem `.
+
 ```
 kill            →  the top processes by CPU usage, no query needed
 kill chrome     →  processes matching "chrome" (searches the full command
@@ -21,7 +24,7 @@ Plugins.
 
 ## Behavior
 
-- Backed by `ps -eo pid,user,pcpu,pmem,args --sort=-pcpu`. Like tmuxRunner's
+- Backed by `ps -eo pid,user,pcpu,pmem,rss,args --sort=-pcpu`. Like tmuxRunner's
   session list and musicRunner's playlist list, the process table doesn't
   depend on what's typed, so it's polled (every 2s) and filtered locally
   instead of re-run per keystroke — searching is instant and doesn't spawn
